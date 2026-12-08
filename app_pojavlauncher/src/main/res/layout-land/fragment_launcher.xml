@@ -1,153 +1,223 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/fragment_menu_main"
-    android:gravity="top"
-    android:layout_width="fill_parent"
-    android:layout_height="fill_parent"
-    android:orientation="vertical"
-    android:background="@color/background_app">
+<!-- Deitado: herói e Jogar à esquerda (sempre visíveis), novidades e instância rolando à direita. Mesmos ids da versão em pé -->
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	android:id="@+id/fragment_menu_main"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@color/pokedragon_cream"
+	android:orientation="horizontal"
+	android:padding="12dp">
 
-    <ScrollView
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:orientation="vertical"
-        app:layout_constraintBottom_toTopOf="@id/_background_display_view"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+	<LinearLayout
+		android:layout_width="0dp"
+		android:layout_height="match_parent"
+		android:layout_weight="1.1"
+		android:orientation="vertical">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-            <androidx.constraintlayout.widget.Guideline
-                android:id="@+id/center_guideline"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:orientation="vertical"
-                app:layout_constraintGuide_percent="0.5"/>
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/news_button"
-                style="@style/LauncherMenuButton.Universal"
-                android:layout_width="0dp"
-                android:drawableStart="@drawable/ic_menu_news"
-                android:text="@string/mcl_tab_wiki"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/social_divider"/>
-            <View
-                android:id="@+id/social_divider"
-                style="@style/LauncherFragment_Divider"
-                android:layout_marginVertical="@dimen/padding_heavy"
-                app:layout_constraintTop_toTopOf="@id/news_button"
-                app:layout_constraintStart_toStartOf="@id/center_guideline"
-                app:layout_constraintEnd_toEndOf="@id/center_guideline"
-                app:layout_constraintBottom_toBottomOf="@id/news_button"/>
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/discord_button"
-                style="@style/LauncherMenuButton.Universal"
-                android:layout_width="0dp"
-                android:drawableStart="@drawable/ic_discord"
-                android:text="@string/mcl_button_discord"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@id/social_divider"/>
+		<FrameLayout
+			android:layout_width="match_parent"
+			android:layout_height="0dp"
+			android:layout_weight="1"
+			android:background="@drawable/pokedragon_header"
+			android:clipToOutline="true">
 
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/custom_control_button"
-                style="@style/LauncherMenuButton.Universal"
-                android:layout_width="match_parent"
-                android:drawableStart="@drawable/ic_menu_custom_controls"
-                android:text="@string/mcl_option_customcontrol"
-                app:layout_constraintTop_toBottomOf="@id/news_button"/>
+			<ImageView
+				android:layout_width="130dp"
+				android:layout_height="match_parent"
+				android:layout_gravity="end|bottom"
+				android:layout_marginEnd="-10dp"
+				android:layout_marginTop="8dp"
+				android:importantForAccessibility="no"
+				android:scaleType="fitEnd"
+				android:src="@drawable/pokedragon_rayzinho" />
 
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/install_jar_button"
-                style="@style/LauncherMenuButton.Universal"
-                android:layout_width="match_parent"
-                android:drawableStart="@drawable/ic_menu_install_jar"
-                android:text="@string/main_install_jar_file"
-                app:layout_constraintTop_toBottomOf="@id/custom_control_button"
-                tools:layout_editor_absoluteX="0dp" />
+			<LinearLayout
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginEnd="115dp"
+				android:orientation="vertical"
+				android:paddingHorizontal="18dp"
+				android:paddingTop="14dp">
 
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/share_logs_button"
-                style="@style/LauncherMenuButton.Universal"
-                android:layout_width="match_parent"
-                android:drawableStart="@android:drawable/ic_menu_share"
-                android:text="@string/main_share_logs"
-                app:layout_constraintTop_toBottomOf="@id/install_jar_button" />
+				<LinearLayout
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:gravity="center_vertical"
+					android:orientation="horizontal">
+					<View
+						android:id="@+id/server_dot"
+						android:layout_width="8dp"
+						android:layout_height="8dp"
+						android:background="@drawable/pd_dot" />
+					<TextView
+						android:id="@+id/server_status"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginStart="8dp"
+						android:text="Verificando servidor…"
+						android:textColor="#bccabf"
+						android:textSize="12sp" />
+				</LinearLayout>
 
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/open_files_button"
-                style="@style/LauncherMenuButton.Universal"
-                android:layout_width="match_parent"
-                android:drawableStart="@drawable/ic_folder"
-                android:text="@string/mcl_button_open_directory"
+				<TextView
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="4dp"
+					android:text="PokeDragon"
+					android:textColor="#f3eee4"
+					android:textSize="28sp"
+					android:textStyle="bold" />
 
-                app:layout_constraintTop_toBottomOf="@id/share_logs_button" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
-    </ScrollView>
+				<TextView
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:ellipsize="end"
+					android:maxLines="2"
+					android:text="Servidor de Cobblemon do Rayzinho. Toque em Jogar e o launcher deixa tudo pronto."
+					android:textColor="#bccabf"
+					android:textSize="13sp" />
+			</LinearLayout>
+		</FrameLayout>
 
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginHorizontal="6dp"
+			android:layout_marginTop="-16dp"
+			android:background="@drawable/pd_card"
+			android:elevation="6dp"
+			android:orientation="vertical"
+			android:padding="12dp">
 
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:gravity="center_vertical"
+				android:orientation="horizontal">
+				<TextView
+					android:id="@+id/play_title"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:text="Pronto para jogar"
+					android:textColor="@color/pokedragon_ink"
+					android:textSize="15sp" />
+				<TextView
+					android:id="@+id/play_info"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:ellipsize="end"
+					android:fontFamily="monospace"
+					android:gravity="end"
+					android:maxLines="1"
+					android:text="Modo Mobile · Java 21"
+					android:textColor="#4b5a53"
+					android:textSize="11sp" />
+			</LinearLayout>
 
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="10dp"
+				android:orientation="horizontal">
+				<Button
+					android:id="@+id/play_button"
+					android:layout_width="0dp"
+					android:layout_height="48dp"
+					android:layout_weight="1"
+					android:background="@drawable/pd_play"
+					android:stateListAnimator="@null"
+					android:text="▶  Jogar"
+					android:textAllCaps="false"
+					android:textColor="@color/minebutton_text"
+					android:textSize="17sp"
+					android:textStyle="bold" />
+				<Button
+					android:id="@+id/discord_button"
+					style="@style/PokeDragon.OutlineButton"
+					android:layout_width="wrap_content"
+					android:layout_height="48dp"
+					android:layout_marginStart="8dp"
+					android:paddingHorizontal="12dp"
+					android:text="Discord" />
+				<Button
+					android:id="@+id/news_button"
+					style="@style/PokeDragon.OutlineButton"
+					android:layout_width="wrap_content"
+					android:layout_height="48dp"
+					android:layout_marginStart="8dp"
+					android:paddingHorizontal="12dp"
+					android:text="Loja" />
+			</LinearLayout>
+		</LinearLayout>
+	</LinearLayout>
 
-    <com.kdt.mcgui.mcVersionSpinner
-        android:id="@+id/mc_version_spinner"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/_32sdp"
-        android:layout_marginStart="8dp"
-        android:layout_marginBottom="8dp"
+	<ScrollView
+		android:layout_width="0dp"
+		android:layout_height="match_parent"
+		android:layout_marginStart="12dp"
+		android:layout_weight="1">
 
-        android:background="@android:color/transparent"
-        android:drawableEnd="@drawable/spinner_arrow"
-        app:drawableEndPadding="@dimen/_1sdp"
-        app:drawableEndSize="@dimen/_12sdp"
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical">
 
-        app:drawableStartIntegerScaling="true"
-        app:drawableStartSize="@dimen/_36sdp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/edit_profile_button"
-        app:layout_constraintStart_toStartOf="parent" />
+			<LinearLayout
+				android:id="@+id/news_list"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:background="@drawable/pd_card"
+				android:orientation="vertical"
+				android:padding="14dp">
+				<TextView
+					style="@style/PokeDragon.CardTitle"
+					android:text="Novidades" />
+			</LinearLayout>
 
-    <ImageButton
-        android:id="@+id/edit_profile_button"
-        android:layout_width="@dimen/_32sdp"
-        android:layout_height="0dp"
-        android:layout_marginEnd="@dimen/_8sdp"
+			<LinearLayout
+				android:id="@+id/instance_rows"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="12dp"
+				android:background="@drawable/pd_card"
+				android:divider="@drawable/pd_divider"
+				android:orientation="vertical"
+				android:padding="14dp"
+				android:showDividers="middle">
+				<TextView
+					style="@style/PokeDragon.CardTitle"
+					android:text="Instância" />
+			</LinearLayout>
 
-        android:background="?android:attr/selectableItemBackground"
-        android:src="@drawable/ic_edit_profile"
-        app:layout_constraintBottom_toBottomOf="@+id/mc_version_spinner"
-        app:layout_constraintEnd_toStartOf="@+id/play_button"
-        app:layout_constraintTop_toTopOf="@+id/mc_version_spinner" />
-
-
-    <!-- This view is for cosmetic purpose only -->
-    <View
-        android:id="@+id/_background_display_view"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="-8dp"
-        android:background="@color/background_bottom_bar"
-
-        android:translationZ="-1dp"
-        app:layout_constraintTop_toTopOf="@id/mc_version_spinner" />
-
-    <com.kdt.mcgui.MineButton
-        android:id="@+id/play_button"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-
-
-        android:layout_marginEnd="@dimen/_8sdp"
-        android:text="@string/main_play"
-        android:textAllCaps="true"
-        app:layout_constraintBottom_toBottomOf="@+id/mc_version_spinner"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/mc_version_spinner" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
-
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="12dp"
+				android:orientation="horizontal">
+				<Button
+					android:id="@+id/custom_control_button"
+					style="@style/PokeDragon.OutlineButton"
+					android:layout_width="0dp"
+					android:layout_weight="1"
+					android:layout_marginEnd="5dp"
+					android:text="Controles" />
+				<Button
+					android:id="@+id/open_files_button"
+					style="@style/PokeDragon.OutlineButton"
+					android:layout_width="0dp"
+					android:layout_weight="1"
+					android:layout_marginHorizontal="5dp"
+					android:text="Pasta do jogo" />
+				<Button
+					android:id="@+id/share_logs_button"
+					style="@style/PokeDragon.OutlineButton"
+					android:layout_width="0dp"
+					android:layout_weight="1"
+					android:layout_marginStart="5dp"
+					android:text="Enviar log" />
+			</LinearLayout>
+		</LinearLayout>
+	</ScrollView>
+</LinearLayout>
