@@ -12,11 +12,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import net.kdt.pojavlaunch.Architecture;
 import net.kdt.pojavlaunch.CustomControlsActivity;
 import net.kdt.pojavlaunch.LauncherActivity;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.pokedragon.PokeDragon;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment;
 
@@ -29,7 +29,7 @@ import java.util.function.IntConsumer;
 public class PokeDragonSettingsFragment extends Fragment {
     public static final String TAG = "POKEDRAGON_SETTINGS";
     private static final int RAM_STEP = 128;
-    private static final int[] RAM_PRESETS_GB = {1, 2, 3, 4, 6, 8};
+    private static final int[] RAM_PRESETS_GB = {1, 2, 3, 4, 6, 8, 12};
 
     public PokeDragonSettingsFragment() {
         super(R.layout.fragment_pokedragon_settings);
@@ -37,34 +37,29 @@ public class PokeDragonSettingsFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        // Mesmo limite da tela do Pojav: sobra memória para o celular respirar
         int deviceRam = Tools.getTotalDeviceMemory(requireContext());
-        int maxRam = Architecture.is32BitsDevice() || deviceRam < 2048
-                ? Math.min(1024, deviceRam)
-                : deviceRam - (deviceRam < 3064 ? 800 : 1024);
+        int freeRam = Tools.getFreeDeviceMemory(requireContext());
+        int maxRam = PokeDragon.maxRamMb(requireContext());
         ((TextView) view.findViewById(R.id.ram_note)).setText(String.format(Locale.ROOT,
-                "Seu celular tem %.1f GB · até %.1f GB podem ir para o jogo", deviceRam / 1024f, maxRam / 1024f));
+                "Seu celular tem %.1f GB · livre agora %.1f GB · máximo %.1f GB",
+                deviceRam / 1024f, freeRam / 1024f, maxRam / 1024f));
 
         TextView ramValue = view.findViewById(R.id.ram_value);
+        TextView ramWarning = view.findViewById(R.id.ram_warning);
         LinearLayout presets = view.findViewById(R.id.ram_presets);
         List<Button> presetButtons = new ArrayList<>();
         SeekBar ramSeek = bindSeek(view.findViewById(R.id.ram_seek), RAM_STEP, maxRam, RAM_STEP,
                 LauncherPreferences.PREF_RAM_ALLOCATION, "allocation", mb -> {
                     ramValue.setText(String.format(Locale.ROOT, "%.1f GB", mb / 1024f));
+                    ramWarning.setVisibility(mb > freeRam ? View.VISIBLE : View.GONE);
                     for (Button b : presetButtons) b.setSelected((int) b.getTag() == mb);
                 });
+        int topMb = RAM_STEP + ramSeek.getMax() * RAM_STEP; // o maior valor que a barra alcança
         for (int gb : RAM_PRESETS_GB) {
-            if (gb * 1024 > maxRam) break;
-            Button b = new Button(requireContext(), null, 0, R.style.PokeDragon_Chip);
-            b.setText(gb + " GB");
-            b.setTag(gb * 1024);
-            b.setSelected(gb * 1024 == LauncherPreferences.PREF_RAM_ALLOCATION);
-            b.setOnClickListener(v -> ramSeek.setProgress((gb * 1024 - RAM_STEP) / RAM_STEP));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(40), 1);
-            if (!presetButtons.isEmpty()) lp.setMarginStart(dp(6));
-            presets.addView(b, lp);
-            presetButtons.add(b);
+            if (gb * 1024 >= topMb) break;
+            addPreset(presets, presetButtons, gb + " GB", gb * 1024, ramSeek);
         }
+        addPreset(presets, presetButtons, "Máximo", topMb, ramSeek);
 
         TextView resValue = view.findViewById(R.id.res_value);
         bindSeek(view.findViewById(R.id.res_seek), 25, 100, 5,
@@ -80,6 +75,18 @@ public class PokeDragonSettingsFragment extends Fragment {
                 startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
         view.findViewById(R.id.advanced_button).setOnClickListener(v ->
                 Tools.swapFragment(requireActivity(), LauncherPreferenceFragment.class, LauncherActivity.SETTING_FRAGMENT_TAG, null));
+    }
+
+    private void addPreset(LinearLayout row, List<Button> buttons, String label, int mb, SeekBar seek) {
+        Button b = new Button(requireContext(), null, 0, R.style.PokeDragon_Chip);
+        b.setText(label);
+        b.setTag(mb);
+        b.setSelected(mb == LauncherPreferences.PREF_RAM_ALLOCATION);
+        b.setOnClickListener(v -> seek.setProgress((mb - RAM_STEP) / RAM_STEP));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(40), 1);
+        if (!buttons.isEmpty()) lp.setMarginStart(dp(6));
+        row.addView(b, lp);
+        buttons.add(b);
     }
 
     /** SeekBar de min a max em passos; grava a preferência a cada mudança e avisa a tela. */

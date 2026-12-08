@@ -64,6 +64,16 @@ public final class PokeDragon {
         }
     }
 
+    /**
+     * Máximo de memória que o jogador pode dar ao jogo: tudo, menos 512 MB para o Android não travar.
+     * Celular 32 bits ou com menos de 2 GB continua limitado a 1 GB (o Java 32 bits não endereça mais).
+     */
+    public static int maxRamMb(android.content.Context ctx) {
+        int deviceRam = net.kdt.pojavlaunch.Tools.getTotalDeviceMemory(ctx);
+        if (net.kdt.pojavlaunch.Architecture.is32BitsDevice() || deviceRam < 2048) return Math.min(1024, deviceRam);
+        return deviceRam - 512;
+    }
+
     /** Adiciona a entrada direta no servidor quando o jogo é a instância PokeDragon. */
     public static String[] addQuickPlay(String[] args, File gameDir) {
         File server = new File(gameDir, QUICK_PLAY_FILE);

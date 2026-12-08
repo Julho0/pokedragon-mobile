@@ -73,6 +73,15 @@
                     android:layout_marginTop="2dp"
                     android:textColor="#66736c"
                     android:textSize="12sp" />
+                <TextView
+                    android:id="@+id/ram_warning"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Acima do que está livre agora: feche outros apps antes de jogar, senão o Android pode fechar o jogo."
+                    android:textColor="#b8551a"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
                 <SeekBar
                     android:id="@+id/ram_seek"
                     style="@style/PokeDragon.SeekBar"

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fundo da primeira tela ao abrir o app: igual ao splash do Android 12+ (verde, ícone no meio, nome embaixo) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/pokedragon_green" />
+    <item
+        android:width="160dp"
+        android:height="160dp"
+        android:drawable="@mipmap/ic_launcher_round"
+        android:gravity="center" />
+    <item
+        android:width="200dp"
+        android:height="80dp"
+        android:bottom="40dp"
+        android:drawable="@drawable/pokedragon_splash_brand"
+        android:gravity="bottom|center_horizontal" />
+</layer-list>

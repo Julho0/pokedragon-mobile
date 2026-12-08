@@ -82,4 +82,11 @@
         <item name="android:progressBackgroundTint">#5518241F</item>
         <item name="android:paddingVertical">10dp</item>
     </style>
+
+    <!-- Primeira tela ao abrir (TestStorageActivity, sem layout): o fundo da janela é a abertura -->
+    <style name="AppTheme.Splash" parent="AppTheme">
+        <item name="android:windowBackground">@drawable/pokedragon_splash</item>
+        <item name="android:statusBarColor">@color/pokedragon_green</item>
+        <item name="android:navigationBarColor">@color/pokedragon_green</item>
+    </style>
 </resources>
