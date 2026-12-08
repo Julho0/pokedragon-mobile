@@ -1,0 +1,286 @@
+package net.kdt.pojavlaunch.pokedragon;
+
+import com.kdt.mcgui.ProgressLayout;
+
+import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.modloaders.FabricVersion;
+import net.kdt.pojavlaunch.modloaders.FabriclikeUtils;
+import net.kdt.pojavlaunch.prefs.LauncherPreferences;
+import net.kdt.pojavlaunch.utils.DownloadUtils;
+import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
+import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicLong;
+
+/**
+ * Modpack do servidor PokeDragon: mesmo manifest.json e mesmas regras do launcher de PC
+ * (perfis Normal/Mobile, SHA-256, configs "once", limpeza de mods que saíram do manifesto).
+ */
+public final class PokeDragon {
+    public static final String MANIFEST_URL = "https://raw.githubusercontent.com/Julho0/pokedragon-modpack/main/manifest.json";
+    /** O Amethyst renomeia perfis cuja chave não é UUID; um UUID fixo mantém sempre o mesmo perfil. */
+    public static final String PROFILE_KEY = UUID.nameUUIDFromBytes("pokedragon".getBytes()).toString();
+    public static final String PREF_MODPACK = "pokedragon_modpack";
+    /** "lite" é o modpack Mobile, padrão no celular; "normal" só se o jogador escolher. */
+    public static final String DEFAULT_MODPACK = "lite";
+    public static final String DISCORD_URL = "https://discord.gg/PrynbHZVu3";
+    public static final String WEBSITE_URL = "https://pokedragon.centralcart.com.br/";
+    private static final String INSTANCE = "custom_instances/pokedragon";
+
+    private PokeDragon() {}
+
+    public static String selectedModpack() {
+        return LauncherPreferences.DEFAULT_PREF.getString(PREF_MODPACK, DEFAULT_MODPACK);
+    }
+
+    /**
+     * Baixa o que mudou, instala o Fabric e deixa o perfil PokeDragon selecionado.
+     * Roda fora da UI thread. Sem internet, joga com o que já foi baixado.
+     */
+    public static void prepare(String modpack) throws IOException {
+        JSONObject manifest;
+        try {
+            manifest = new JSONObject(DownloadUtils.downloadString(MANIFEST_URL));
+        } catch (IOException | JSONException e) {
+            LauncherProfiles.load();
+            if (LauncherProfiles.mainProfileJson.profiles.containsKey(PROFILE_KEY)) {
+                select();
+                return;
+            }
+            throw new IOException("Não deu para baixar o modpack. Confira a internet.", e);
+        }
+        try {
+            File dir = new File(Tools.DIR_GAME_HOME, INSTANCE);
+            sync(dir, filesFor(manifest, modpack), modpack);
+            String versionId = installFabric(manifest.getString("minecraftVersion"), manifest.getString("loaderVersion"));
+
+            LauncherProfiles.load();
+            MinecraftProfile profile = LauncherProfiles.mainProfileJson.profiles.get(PROFILE_KEY);
+            if (profile == null) profile = new MinecraftProfile(); // mantém renderer e controles que o jogador mudou
+            profile.name = "PokeDragon";
+            profile.gameDir = "./" + INSTANCE;
+            profile.lastVersionId = versionId;
+            LauncherProfiles.mainProfileJson.profiles.put(PROFILE_KEY, profile);
+            LauncherProfiles.write();
+            select();
+        } catch (JSONException e) {
+            throw new IOException("Manifesto do modpack inválido", e);
+        } finally {
+            ProgressLayout.clearProgress(ProgressLayout.INSTALL_MODPACK);
+        }
+    }
+
+    private static void select() {
+        LauncherPreferences.DEFAULT_PREF.edit().putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, PROFILE_KEY).apply();
+    }
+
+    static List<JSONObject> filesFor(JSONObject manifest, String modpack) throws JSONException {
+        JSONArray all = manifest.getJSONArray("files");
+        List<JSONObject> files = new ArrayList<>();
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject f = all.getJSONObject(i);
+            JSONArray profiles = f.optJSONArray("profiles");
+            boolean included = profiles == null;
+            for (int j = 0; profiles != null && j < profiles.length(); j++) {
+                if (modpack.equals(profiles.getString(j))) included = true;
+            }
+            if (included) files.add(f);
+        }
+        return files;
+    }
+
+    private static String installFabric(String gameVersion, String loaderVersion) throws IOException, JSONException {
+        if ("latest".equals(loaderVersion)) {
+            FabricVersion[] versions = FabriclikeUtils.FABRIC_UTILS.downloadLoaderVersions(gameVersion);
+            if (versions == null || versions.length == 0) throw new IOException("Fabric indisponível para " + gameVersion);
+            loaderVersion = ((FabricVersion.LoaderDescriptor) versions[0]).loader.version;
+        }
+        String versionId = "fabric-loader-" + loaderVersion + "-" + gameVersion;
+        File json = new File(Tools.DIR_HOME_VERSION, versionId + "/" + versionId + ".json");
+        if (json.isFile()) return versionId;
+        ProgressLayout.setProgress(ProgressLayout.INSTALL_MODPACK, 100, "Instalando o Fabric");
+        String fabricJson = DownloadUtils.downloadString(FabriclikeUtils.FABRIC_UTILS.createJsonDownloadUrl(gameVersion, loaderVersion));
+        versionId = new JSONObject(fabricJson).getString("id");
+        json = new File(Tools.DIR_HOME_VERSION, versionId + "/" + versionId + ".json");
+        //noinspection ResultOfMethodCallIgnored
+        json.getParentFile().mkdirs();
+        Tools.write(json.getAbsolutePath(), fabricJson);
+        return versionId;
+    }
+
+    static void sync(File dir, List<JSONObject> files, String modpack) throws IOException, JSONException {
+        File modsDir = new File(dir, "mods");
+        //noinspection ResultOfMethodCallIgnored
+        modsDir.mkdirs();
+
+        // Mods que saíram do manifesto são apagados, como no launcher de PC
+        Set<String> listedMods = new HashSet<>();
+        for (JSONObject f : files) listedMods.add(f.getString("path").replace('\\', '/').toLowerCase(Locale.ROOT));
+        File[] existing = modsDir.listFiles();
+        for (int i = 0; existing != null && i < existing.length; i++) {
+            String name = existing[i].getName();
+            if (name.toLowerCase(Locale.ROOT).endsWith(".jar") && !listedMods.contains(("mods/" + name).toLowerCase(Locale.ROOT))) {
+                //noinspection ResultOfMethodCallIgnored
+                existing[i].delete();
+            }
+        }
+
+        File profileMarker = new File(dir, ".pokedragon-profile");
+        boolean profileChanged = !profileMarker.isFile() || !modpack.equals(Tools.read(profileMarker).trim());
+
+        long total = 1;
+        for (JSONObject f : files) total += f.optLong("size");
+        final long totalBytes = total;
+        AtomicLong done = new AtomicLong();
+        ExecutorService pool = Executors.newFixedThreadPool(4); // 4 por vez, igual ao PC
+        try {
+            List<Future<Void>> tasks = new ArrayList<>();
+            for (JSONObject f : files) {
+                tasks.add(pool.submit(() -> {
+                    syncOne(dir, f, profileChanged, (bytes, text) -> {
+                        int pct = (int) (done.addAndGet(bytes) * 100 / totalBytes);
+                        ProgressLayout.setProgress(ProgressLayout.INSTALL_MODPACK, pct, text);
+                    });
+                    return null;
+                }));
+            }
+            for (Future<Void> task : tasks) task.get();
+        } catch (ExecutionException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof IOException) throw (IOException) cause;
+            throw new IOException(cause);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException(e);
+        } finally {
+            pool.shutdownNow();
+        }
+        Tools.write(profileMarker.getAbsolutePath(), modpack);
+    }
+
+    interface Progress { void advance(long bytes, String text); }
+
+    private static void syncOne(File dir, JSONObject f, boolean profileChanged, Progress progress) throws IOException, JSONException {
+        String path = f.getString("path");
+        long size = f.optLong("size");
+        File target = safeTarget(dir, path);
+        if (isValid(target, f, profileChanged)) {
+            progress.advance(size, "Conferindo " + target.getName());
+            return;
+        }
+        // options.txt guarda teclas e volume do jogador: só trocamos as chaves que o modpack define
+        String previous = f.optBoolean("once") && "options.txt".equals(path) && target.isFile() ? Tools.read(target) : null;
+
+        //noinspection ResultOfMethodCallIgnored
+        target.getParentFile().mkdirs();
+        File tmp = new File(target.getPath() + ".tmp");
+        for (int attempt = 1; ; attempt++) {
+            long got = 0;
+            try {
+                HttpURLConnection conn = (HttpURLConnection) new URL(f.getString("url")).openConnection();
+                conn.setConnectTimeout(10_000);
+                conn.setReadTimeout(30_000);
+                conn.setRequestProperty("User-Agent", "PokeDragon-Mobile");
+                if (conn.getResponseCode() / 100 != 2) throw new IOException("HTTP " + conn.getResponseCode() + " ao baixar " + target.getName());
+                try (InputStream in = conn.getInputStream(); OutputStream out = new FileOutputStream(tmp)) {
+                    byte[] buf = new byte[65536];
+                    int n;
+                    while ((n = in.read(buf)) >= 0) {
+                        out.write(buf, 0, n);
+                        got += n;
+                        progress.advance(n, "Baixando " + target.getName());
+                    }
+                }
+                if (!matches(tmp, f)) throw new IOException("Arquivo corrompido: " + target.getName());
+                break;
+            } catch (IOException e) {
+                //noinspection ResultOfMethodCallIgnored
+                tmp.delete();
+                progress.advance(-got, "Tentando de novo: " + target.getName());
+                if (attempt >= 3) throw e;
+            }
+        }
+        if (previous != null) {
+            Tools.write(tmp.getAbsolutePath(), mergeOptions(previous, Tools.read(tmp)));
+        }
+        if (!tmp.renameTo(target)) throw new IOException("Não deu para salvar " + target.getName());
+    }
+
+    private static boolean isValid(File target, JSONObject f, boolean profileChanged) throws IOException {
+        if (!target.isFile()) return false;
+        // Configurações do jogador só são reaplicadas quando ele troca de modpack
+        if (f.optBoolean("once")) return !profileChanged;
+        return matches(target, f);
+    }
+
+    private static boolean matches(File file, JSONObject f) throws IOException {
+        long size = f.optLong("size");
+        if (size > 0 && file.length() != size) return false;
+        // shortcut: só confere sha256 (o que o gerador grava); se o manifesto passar a usar sha512/sha1, conferir esses também
+        String sha256 = f.optString("sha256");
+        return sha256.isEmpty() || sha256.equalsIgnoreCase(sha256(file));
+    }
+
+    static File safeTarget(File base, String rel) throws IOException {
+        File target = new File(base, rel.replace('\\', '/').replaceAll("^/+", ""));
+        if (!target.getCanonicalPath().startsWith(base.getCanonicalPath() + File.separator)) {
+            throw new IOException("Caminho inválido no manifesto: " + rel);
+        }
+        return target;
+    }
+
+    static String sha256(File file) throws IOException {
+        try (InputStream in = new FileInputStream(file)) {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = in.read(buf)) >= 0) md.update(buf, 0, n);
+            StringBuilder hex = new StringBuilder();
+            for (byte b : md.digest()) hex.append(String.format("%02x", b));
+            return hex.toString();
+        } catch (NoSuchAlgorithmException e) {
+            throw new IOException(e);
+        }
+    }
+
+    /** Aplica as chaves de overrides (formato options.txt, chave:valor) por cima de current. */
+    static String mergeOptions(String current, String overrides) {
+        Map<String, String> merged = new LinkedHashMap<>();
+        for (String text : new String[]{current, overrides}) {
+            for (String line : text.split("\\r?\\n")) {
+                int colon = line.indexOf(':');
+                if (colon > 0) merged.put(line.substring(0, colon), line.substring(colon + 1));
+            }
+        }
+        StringBuilder out = new StringBuilder();
+        for (Map.Entry<String, String> e : merged.entrySet()) out.append(e.getKey()).append(':').append(e.getValue()).append('\n');
+        return out.toString();
+    }
+
+}

@@ -16,6 +16,11 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <elf.h>
+#include <unistd.h>
+#ifndef PAGE_SIZE
+// NDK 28 tirou PAGE_SIZE no arm64 (celulares com páginas de 16 KB): pega o tamanho real
+#define PAGE_SIZE ((uintptr_t)getpagesize())
+#endif
 
 /* upper 6 bits of an ARM64 instruction are the instruction name */
 #define OP_MS 0b11111100000000000000000000000000

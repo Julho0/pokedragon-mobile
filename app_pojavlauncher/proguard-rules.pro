@@ -25,3 +25,6 @@
  -keep class net.kdt.pojavlaunch.prefs.screens** {*;}
 
 
+
+# R8 sem otimizar no release, como era com proguard-android.txt
+-dontoptimize

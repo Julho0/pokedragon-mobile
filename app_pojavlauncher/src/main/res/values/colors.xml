@@ -3,12 +3,19 @@
     <color name="control_button_color">#4CC4C4C4</color>
     <color name="control_button_pressed_color">#4D000000</color>
 
-    <color name="minebutton_color">#57CC33</color>
-    <color name="background_app">#181818</color>
+    <!-- Paleta do launcher de PC: creme na base, verde-floresta nas áreas de marca, laranja no impacto -->
+    <color name="minebutton_color">#f07a2b</color>
+    <color name="minebutton_pressed">#f38a42</color>
+    <color name="minebutton_text">#1f1006</color>
+    <color name="pokedragon_cream">#efe8dc</color>
+    <color name="pokedragon_surface">#f7f2e9</color>
+    <color name="pokedragon_ink">#18241f</color>
+    <color name="pokedragon_green">#1e4a3d</color>
+    <color name="background_app">#173a30</color>
     <color name="divider">@color/background_overlay</color>
-    <color name="background_overlay">#464646</color>
-    <color name="background_status_bar">#242424</color>
-    <color name="background_bottom_bar">#232323</color>
+    <color name="background_overlay">#2f5c4e</color>
+    <color name="background_status_bar">#1e4a3d</color>
+    <color name="background_bottom_bar">#1e4a3d</color>
 
     <color name="primary_text">#FFFFFF</color>
     <color name="secondary_text">#B2B2B2</color>

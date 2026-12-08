@@ -141,16 +141,16 @@ public class LauncherPreferences {
      */
     private static int findBestRAMAllocation(Context ctx){
         int deviceRam = Tools.getTotalDeviceMemory(ctx);
-        if (deviceRam < 1024) return 300;
-        if (deviceRam < 1536) return 450;
-        if (deviceRam < 2048) return 600;
+        if (deviceRam < 1024) return 450;
+        if (deviceRam < 1536) return 672;
+        if (deviceRam < 2048) return 900;
         // Limit the max for 32 bits devices more harshly
         if (is32BitsDevice()) return 700;
 
-        if (deviceRam < 3064) return 936;
-        if (deviceRam < 4096) return 1148;
-        if (deviceRam < 6144) return 1536;
-        return 2048; //Default RAM allocation for 64 bits
+        if (deviceRam < 3064) return 1404;
+        if (deviceRam < 4096) return 1716;
+        if (deviceRam < 6144) return 2304;
+        return 3072; // PokeDragon: +50%, Cobblemon precisa de mais memória
     }
 
     /// Find a correct resolution for the device

@@ -27,6 +27,12 @@
         <item name="android:layout_height">@dimen/_66sdp</item>
     </style>
 
+    <!-- Botões do menu sobre o fundo creme: texto e ícones em verde-escuro -->
+    <style name="LauncherMenuButton.PokeDragon" parent="LauncherMenuButton.Universal">
+        <item name="android:textColor">@color/pokedragon_ink</item>
+        <item name="android:drawableTint">@color/pokedragon_green</item>
+    </style>
+
     <style name="ThickDivider">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">@dimen/_1sdp</item>

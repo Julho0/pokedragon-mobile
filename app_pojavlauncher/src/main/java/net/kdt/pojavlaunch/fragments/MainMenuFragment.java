@@ -16,17 +16,22 @@ import androidx.fragment.app.Fragment;
 
 import com.kdt.mcgui.mcVersionSpinner;
 
+import androidx.appcompat.app.AlertDialog;
+
 import net.kdt.pojavlaunch.CustomControlsActivity;
+import net.kdt.pojavlaunch.PojavApplication;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
+import net.kdt.pojavlaunch.pokedragon.PokeDragon;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
 import java.io.File;
+import java.io.IOException;
 
 public class MainMenuFragment extends Fragment {
     public static final String TAG = "MainMenuFragment";
@@ -50,8 +55,12 @@ public class MainMenuFragment extends Fragment {
         Button mPlayButton = view.findViewById(R.id.play_button);
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
 
-        mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), Tools.URL_HOME));
-        mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), getString(R.string.discord_invite)));
+        mNewsButton.setText("Site");
+        mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), PokeDragon.WEBSITE_URL));
+        mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), PokeDragon.DISCORD_URL));
+        Button mModpackButton = view.findViewById(R.id.modpack_button);
+        updateModpackLabel(mModpackButton);
+        mModpackButton.setOnClickListener(v -> chooseModpack(mModpackButton));
         mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
         mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation(false));
         mInstallJarButton.setOnLongClickListener(v->{
@@ -60,7 +69,25 @@ public class MainMenuFragment extends Fragment {
         });
         mEditProfileButton.setOnClickListener(v -> mVersionSpinner.openProfileEditor(requireActivity()));
 
-        mPlayButton.setOnClickListener(v -> ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true));
+        // Jogar sempre prepara o modpack do servidor antes de abrir
+        mPlayButton.setOnClickListener(v -> {
+            if (ProgressKeeper.getTaskCount() > 0) {
+                Toast.makeText(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
+                return;
+            }
+            String modpack = PokeDragon.selectedModpack();
+            PojavApplication.sExecutorService.execute(() -> {
+                try {
+                    PokeDragon.prepare(modpack);
+                    Tools.runOnUiThread(() -> {
+                        mVersionSpinner.reloadProfiles();
+                        ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
+                    });
+                } catch (IOException e) {
+                    Tools.showErrorRemote(e);
+                }
+            });
+        });
 
         mShareLogsButton.setOnClickListener((v) -> shareLog(requireContext()));
 
@@ -80,6 +107,26 @@ public class MainMenuFragment extends Fragment {
         MinecraftProfile profileObject = LauncherProfiles.mainProfileJson.profiles.get(currentProfile);
         if(profileObject == null) return new File(Tools.DIR_GAME_NEW);
         return Tools.getGameDirPath(profileObject);
+    }
+
+    private static final String[] MODPACK_KEYS = {"lite", "normal"};
+    private static final String[] MODPACK_NAMES = {"Mobile (recomendado)", "Normal (celular forte)"};
+
+    private void updateModpackLabel(Button button) {
+        int i = "normal".equals(PokeDragon.selectedModpack()) ? 1 : 0;
+        button.setText("Modpack: " + MODPACK_NAMES[i]);
+    }
+
+    private void chooseModpack(Button button) {
+        int current = "normal".equals(PokeDragon.selectedModpack()) ? 1 : 0;
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Escolha o modpack")
+                .setSingleChoiceItems(MODPACK_NAMES, current, (dialog, which) -> {
+                    LauncherPreferences.DEFAULT_PREF.edit().putString(PokeDragon.PREF_MODPACK, MODPACK_KEYS[which]).apply();
+                    updateModpackLabel(button);
+                    dialog.dismiss();
+                })
+                .show();
     }
 
     @Override

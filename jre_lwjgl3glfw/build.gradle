@@ -4,8 +4,6 @@ plugins {
 
 group = 'org.lwjgl.glfw'
 
-configurations.default.setCanBeResolved(true)
-
 jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     archiveBaseName = "lwjgl-glfw-classes"
@@ -14,7 +12,7 @@ jar {
     File versionFile = file("../app_pojavlauncher/src/main/assets/components/lwjgl3/version")
     versionFile.write(String.valueOf(new Date().getTime()))
     from {
-        configurations.default.collect {
+        configurations.runtimeClasspath.collect {
             println(it.getName())
             it.isDirectory() ? it : zipTree(it)
         }
@@ -22,11 +20,8 @@ jar {
     exclude 'net/java/openjdk/cacio/ctc/**'
 }
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(8)
-    }
-}
+// Sem toolchain Java 8 (não instalado aqui): compila com o JDK atual mirando Java 8
+tasks.withType(JavaCompile).configureEach { options.release = 8 }
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
