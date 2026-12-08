@@ -11,3 +11,5 @@ app_pojavlauncher/.cxx/
 /curseforge_key.txt
 /app_pojavlauncher/src/main/jniLibs/*/libltw.so
 /PokeDragon-Mobile.apk
+/keystore.properties
+*.jks

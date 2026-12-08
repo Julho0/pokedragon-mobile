@@ -31,7 +31,30 @@ powershell -ExecutionPolicy Bypass -File scripts/baixar-componentes.ps1
 
 Sem esse passo o APK abre, mas o jogo não roda (falta o Java).
 
-O APK sai em `app_pojavlauncher/build/outputs/apk/debug/`.
+O APK de teste sai em `app_pojavlauncher/build/outputs/apk/debug/` (pacote `com.pokedragon.launcher.debug`).
+
+## Versão final (para distribuir)
+
+A versão final é otimizada (R8 encolhe código e recursos) e leva só as peças ARM, que é o que os
+celulares usam: fica com ~56 MB em vez de ~88 MB.
+
+1. Crie a chave de assinatura (uma vez só). Ela fica em `%USERPROFILE%\PokeDragon-chave\` e a senha no
+   `keystore.properties` da raiz, os dois fora do git. **Guarde uma cópia dos dois**: sem a chave, quem já
+   instalou não consegue atualizar o app.
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts/criar-chave.ps1
+   ```
+
+2. A cada versão nova, suba `POKEDRAGON_VERSION_CODE` e `POKEDRAGON_VERSION_NAME` no topo de
+   `app_pojavlauncher/build.gradle` e gere o APK:
+
+   ```bash
+   ./gradlew :app_pojavlauncher:assembleRelease
+   ```
+
+O APK sai em `app_pojavlauncher/build/outputs/apk/release/`. Para testar a versão final num emulador x86,
+use `assembleRelease -PtodasAbis`.
 
 ## Licença
 

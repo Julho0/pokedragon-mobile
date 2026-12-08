@@ -2,18 +2,19 @@ plugins {
     id 'com.android.application' version '9.3.1'
 }
 
-static def getDate() { return new Date().format('yyyyMMdd') }
 
-static def getDateSeconds() {
-    if (System.getenv("GITHUB_ACTIONS") == "true") {
-        return 9934841 + Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER"))
-    } else {
-        return 172005
-    }
-}
 
-// Gradle 9 removeu project.exec; a versão do PokeDragon é só a data do build
-def getVersionName = { "pokedragon-${getDate()}" }
+// Versão do PokeDragon Mobile: suba os dois a cada APK novo (o Android só atualiza se o código aumentar)
+def POKEDRAGON_VERSION_CODE = 1
+def POKEDRAGON_VERSION_NAME = "1.0.0"
+
+// Chave da versão final: keystore.properties na raiz (fora do git), criado por scripts/criar-chave.ps1
+def releaseKeyProps = new Properties()
+def releaseKeyFile = rootProject.file("keystore.properties")
+if (releaseKeyFile.exists()) releaseKeyFile.withInputStream { releaseKeyProps.load(it) }
+// Na versão final só vão as peças ARM (celulares); x86 é emulador/Chromebook e pesa ~50 MB
+// Para testar a versão final no emulador (x86): ./gradlew assembleRelease -PtodasAbis
+def buildingRelease = gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") } && !project.hasProperty("todasAbis")
 
 def getCFApiKey = {
     String key = System.getenv("CURSEFORGE_API_KEY");
@@ -49,6 +50,14 @@ android {
             keyAlias "androiddebugkey"
             keyPassword "android"
         }
+        pokedragonRelease {
+            if (releaseKeyProps.storeFile) {
+                storeFile file(releaseKeyProps.storeFile)
+                storePassword releaseKeyProps.password
+                keyAlias releaseKeyProps.alias
+                keyPassword releaseKeyProps.password
+            }
+        }
         googlePlayBuild {
             storeFile file("upload.jks")
             storePassword System.getenv("GPLAY_KEYSTORE_PASSWORD")
@@ -61,8 +70,8 @@ android {
         applicationId "com.pokedragon.launcher"
         minSdkVersion 21
         targetSdkVersion 34
-        versionCode getDateSeconds()
-        versionName getVersionName()
+        versionCode POKEDRAGON_VERSION_CODE
+        versionName POKEDRAGON_VERSION_NAME
         multiDexEnabled true //important
         resValue 'string', 'curseforge_api_key', getCFApiKey()
     }
@@ -89,8 +98,11 @@ android {
         }
 
         release {
-            // Don't set to true or java.awt will be a.a or something similar.
-            minifyEnabled false
+            // Encolhe o código e os recursos; o que o código nativo chama por nome fica protegido no proguard-rules.pro
+            minifyEnabled true
+            shrinkResources true
+            if (!project.hasProperty("todasAbis")) ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+            if (releaseKeyProps.storeFile) signingConfig signingConfigs.pokedragonRelease
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             // defaultConfig already set
             // multiDexEnabled = true
@@ -121,6 +133,11 @@ android {
         language {
             enableSplit = false
         }
+    }
+
+    if (buildingRelease) {
+        // O Java 21 de x86 também fica de fora da versão final (só ARM)
+        androidResources { ignoreAssetsPattern '!bin-x86.tar.xz:!bin-x86_64.tar.xz:!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~' }
     }
 
     packagingOptions {

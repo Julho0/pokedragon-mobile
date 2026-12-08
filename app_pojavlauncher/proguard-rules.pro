@@ -26,5 +26,14 @@
 
 
 
-# R8 sem otimizar no release, como era com proguard-android.txt
+# Código do launcher: o nativo (JNI) e o Gson acham classes, métodos e campos pelo nome,
+# então o código do próprio app fica inteiro. O R8 só corta o que sobra das bibliotecas.
+-keep class net.kdt.** { *; }
+-keep class com.kdt.** { *; }
+-keep class org.lwjgl.** { *; }
+-keep class com.oracle.dalvik.** { *; }
+-keep class dalvik.annotation.optimization.** { *; }
+-keep class com.ipaulpro.afilechooser.** { *; }
+-keepattributes Signature,*Annotation*,InnerClasses,EnclosingMethod
 -dontoptimize
+-dontwarn **
