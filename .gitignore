@@ -13,3 +13,4 @@ app_pojavlauncher/.cxx/
 /PokeDragon-Mobile.apk
 /keystore.properties
 *.jks
+/PokeDragon-Mobile-*.apk
