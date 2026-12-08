@@ -64,4 +64,22 @@
         <item name="android:textColor">@color/pokedragon_ink</item>
         <item name="android:textSize">16sp</item>
     </style>
+    <style name="PokeDragon.Chip" parent="">
+        <item name="android:background">@drawable/pd_chip</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/pokedragon_ink</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="PokeDragon.SeekBar" parent="">
+        <item name="android:progressTint">@color/minebutton_color</item>
+        <item name="android:thumbTint">@color/minebutton_color</item>
+        <item name="android:progressBackgroundTint">#5518241F</item>
+        <item name="android:paddingVertical">10dp</item>
+    </style>
 </resources>

@@ -4,6 +4,7 @@ import android.animation.ObjectAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Bitmap;
+import net.kdt.pojavlaunch.PojavApplication;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -64,6 +65,7 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
 
     /* Display the head of the current profile, here just to allow bitmap recycling */
     private BitmapDrawable mHeadDrawable;
+    private final java.util.Set<String> mHeadsTried = new java.util.HashSet<>();
 
     /* Current animator to for the login bar, is swapped when changing step */
     private ObjectAnimator mLoginBarAnimator;
@@ -334,14 +336,24 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
                     view.setCompoundDrawables(mHeadDrawable, null, null, null);
                 }else{
                     view.setCompoundDrawables(null, null, null, null);
+                    downloadHead(mSelectecAccount);
                 }
                 view.postProcessDrawables();
             }
         }
 
-        if(oldBitmapDrawable != null){
+        if(oldBitmapDrawable != null && oldBitmapDrawable != mHeadDrawable){
             oldBitmapDrawable.getBitmap().recycle();
         }
+    }
+
+    /** Conta sem rosto salvo (offline, ou antiga): baixa uma vez em segundo plano e mostra quando chegar. */
+    private void downloadHead(MinecraftAccount account) {
+        if(!mHeadsTried.add(account.username)) return;
+        PojavApplication.sExecutorService.execute(() -> {
+            account.updateSkinFace();
+            post(() -> { if(account == mSelectecAccount) setImageFromSelectedAccount(); });
+        });
     }
 
     private class AccountAdapter extends ArrayAdapter<String> {
@@ -370,8 +382,9 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
                 String username = super.getItem(position);
                 Drawable accountHead = mImageCache.get(username);
                 if (accountHead == null){
-                    accountHead = new BitmapDrawable(parent.getResources(), MinecraftAccount.getSkinFace(username));
-                    mImageCache.put(username, accountHead);
+                    Bitmap face = MinecraftAccount.getSkinFace(username);
+                    accountHead = new BitmapDrawable(parent.getResources(), face);
+                    if (face != null) mImageCache.put(username, accountHead);
                 }
                 textview.setCompoundDrawables(accountHead, null, null, null);
 

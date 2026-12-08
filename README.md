@@ -7,7 +7,8 @@ Minecraft Java direto no celular, sem precisar de outro app.
 ## O que muda em relação ao Pojav
 
 - Nome, ícone, cores e pacote `com.pokedragon.launcher` (instala ao lado do Pojav, sem conflito).
-- Tela própria no estilo do launcher de PC: status do servidor, novidades e instância vindos do `manifest.json`.
+- Tela própria no estilo do launcher de PC: status do servidor e novidades com imagem vindos do `manifest.json`,
+  cabeça da skin do jogador, login simples (Microsoft ou nick) e engrenagem com memória, resolução e controles.
 - Sempre o modpack **Mobile**. **Jogar** pede só o nick na primeira vez e instala tudo: modpack, Fabric,
   Minecraft e Java 21. Depois o jogo abre direto no servidor (`--quickPlayMultiplayer`).
 - Renderizador LTW por padrão; a variável do renderizador foi renomeada para o Sodium não recusar o jogo.

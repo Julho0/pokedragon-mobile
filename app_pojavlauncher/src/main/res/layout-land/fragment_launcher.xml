@@ -176,20 +176,6 @@
 					android:text="Novidades" />
 			</LinearLayout>
 
-			<LinearLayout
-				android:id="@+id/instance_rows"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:layout_marginTop="12dp"
-				android:background="@drawable/pd_card"
-				android:divider="@drawable/pd_divider"
-				android:orientation="vertical"
-				android:padding="14dp"
-				android:showDividers="middle">
-				<TextView
-					style="@style/PokeDragon.CardTitle"
-					android:text="Instância" />
-			</LinearLayout>
 
 			<LinearLayout
 				android:layout_width="match_parent"

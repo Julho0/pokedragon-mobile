@@ -34,7 +34,9 @@ public class MinecraftAccount {
     void updateSkinFace(String uuid) {
         try {
             File skinFile = getSkinFaceFile(username);
-            Tools.downloadFile("https://mc-heads.net/head/" + uuid + "/100", skinFile.getAbsolutePath());
+            // Rosto plano, igual ao launcher de PC. Pelo nick, conta offline mostra a skin de quem tem esse nome
+            Tools.downloadFile("https://mc-heads.net/avatar/" + uuid + "/100", skinFile.getAbsolutePath());
+            mFaceCache = null;
             
             Log.i("SkinLoader", "Update skin face success");
         } catch (IOException e) {
@@ -49,7 +51,7 @@ public class MinecraftAccount {
     }
     
     public void updateSkinFace() {
-        updateSkinFace(profileId);
+        updateSkinFace(isLocal() ? username : profileId);
     }
     
     public String save(String outPath) throws IOException {
@@ -95,8 +97,6 @@ public class MinecraftAccount {
     }
 
     public Bitmap getSkinFace(){
-        if(isLocal()) return null;
-
         File skinFaceFile = getSkinFaceFile(username);
         if (!skinFaceFile.exists()) {
             // Legacy version, storing the head inside the json as base 64

@@ -13,6 +13,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -149,10 +150,9 @@ public class MainMenuFragment extends Fragment {
         PojavApplication.sExecutorService.execute(() -> {
             try {
                 JSONObject m = PokeDragon.fetchManifest();
-                int mods = PokeDragon.modCount(m);
                 String host = m.optString("serverHost");
                 int port = m.optInt("serverPort", 25565);
-                mHandler.post(() -> { if (isAdded()) showManifest(view, m, mods); });
+                mHandler.post(() -> { if (isAdded()) showManifest(view, m); });
                 int online = host.isEmpty() ? -1 : ServerPing.onlinePlayers(host, port);
                 mHandler.post(() -> { if (isAdded()) showServer(view, online); });
             } catch (Exception e) {
@@ -173,18 +173,10 @@ public class MainMenuFragment extends Fragment {
         dot.setColor(online < 0 ? 0xFFc9372c : 0xFF3fbf7f);
     }
 
-    private void showManifest(View view, JSONObject m, int mods) {
-        ((TextView) view.findViewById(R.id.play_info)).setText(
-                "Modo Mobile · v" + m.optString("modpackVersion") + " · Java 21");
+    private void showManifest(View view, JSONObject m) {
+        ((TextView) view.findViewById(R.id.play_info)).setText(String.format(java.util.Locale.ROOT,
+                "Mobile v%s · %.1f GB · Java 21", m.optString("modpackVersion"), LauncherPreferences.PREF_RAM_ALLOCATION / 1024f));
 
-        LinearLayout rows = view.findViewById(R.id.instance_rows);
-        addRow(rows, "Modpack", "Mobile v" + m.optString("modpackVersion"));
-        addRow(rows, "Minecraft", m.optString("minecraftVersion"));
-        addRow(rows, "Fabric Loader", m.optString("loaderVersion"));
-        addRow(rows, "Mods", String.valueOf(mods));
-        addRow(rows, "Entrar direto no servidor", m.optString("serverHost").isEmpty() ? "Não" : "Sim");
-
-        // shortcut: novidades sem a imagem do manifesto; carregar imagem se o time pedir
         LinearLayout list = view.findViewById(R.id.news_list);
         JSONArray news = m.optJSONArray("news");
         for (int i = 0; news != null && i < news.length(); i++) {
@@ -195,24 +187,30 @@ public class MainMenuFragment extends Fragment {
             if (i > 0) ((LinearLayout.LayoutParams) meta.getLayoutParams()).topMargin = dp(14);
             addText(list, n.optString("title"), 15, 0xFF18241f, true);
             addText(list, n.optString("summary"), 13, 0xFF4b5a53, false);
+            String image = n.optString("image");
+            if (image.startsWith("https://")) addImage(list, image);
         }
     }
 
-    private void addRow(LinearLayout rows, String key, String value) {
-        LinearLayout row = new LinearLayout(requireContext());
-        row.setPadding(0, dp(10), 0, dp(10));
-        TextView k = new TextView(requireContext());
-        k.setText(key);
-        k.setTextColor(0xFF4b5a53);
-        k.setTextSize(13);
-        TextView v = new TextView(requireContext());
-        v.setText(value);
-        v.setTextColor(0xFF18241f);
-        v.setTextSize(13);
-        v.setTypeface(android.graphics.Typeface.MONOSPACE);
-        row.addView(k, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        row.addView(v);
-        rows.addView(row);
+    /** Imagem da novidade (vem do repositório do modpack no GitHub), igual ao launcher de PC. */
+    private void addImage(LinearLayout parent, String url) {
+        ImageView img = new ImageView(requireContext());
+        img.setAdjustViewBounds(true);
+        img.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        img.setBackgroundResource(R.drawable.pd_news_image);
+        img.setClipToOutline(true);
+        img.setVisibility(View.GONE);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(10);
+        parent.addView(img, lp);
+        PojavApplication.sExecutorService.execute(() -> {
+            try (java.io.InputStream in = new java.net.URL(url).openStream()) {
+                android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeStream(in);
+                if (bitmap != null) mHandler.post(() -> { img.setImageBitmap(bitmap); img.setVisibility(View.VISIBLE); });
+            } catch (IOException e) {
+                // sem internet ou imagem fora do ar: a novidade fica só com o texto
+            }
+        });
     }
 
     private TextView addText(LinearLayout parent, String text, int sp, int color, boolean bold) {

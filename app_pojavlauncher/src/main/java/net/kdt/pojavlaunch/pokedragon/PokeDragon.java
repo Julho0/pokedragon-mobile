@@ -64,12 +64,6 @@ public final class PokeDragon {
         }
     }
 
-    public static int modCount(JSONObject manifest) throws JSONException {
-        int n = 0;
-        for (JSONObject f : filesFor(manifest, MODPACK)) if (f.getString("path").startsWith("mods/")) n++;
-        return n;
-    }
-
     /** Adiciona a entrada direta no servidor quando o jogo é a instância PokeDragon. */
     public static String[] addQuickPlay(String[] args, File gameDir) {
         File server = new File(gameDir, QUICK_PLAY_FILE);
