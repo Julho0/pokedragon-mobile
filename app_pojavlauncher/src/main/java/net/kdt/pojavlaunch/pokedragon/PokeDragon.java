@@ -75,7 +75,11 @@ public final class PokeDragon {
     }
 
     /** Adiciona a entrada direta no servidor quando o jogo é a instância PokeDragon. */
+    /** Engrenagem → "Entrar direto no servidor". Desligado de fábrica: o jogo abre no menu do Minecraft. */
+    public static final String PREF_AUTO_JOIN = "pokedragon_auto_join";
+
     public static String[] addQuickPlay(String[] args, File gameDir) {
+        if (!net.kdt.pojavlaunch.prefs.LauncherPreferences.DEFAULT_PREF.getBoolean(PREF_AUTO_JOIN, false)) return args;
         File server = new File(gameDir, QUICK_PLAY_FILE);
         if (!server.isFile()) return args;
         try {

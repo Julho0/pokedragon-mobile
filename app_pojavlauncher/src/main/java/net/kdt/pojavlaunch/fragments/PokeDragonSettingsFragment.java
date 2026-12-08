@@ -10,6 +10,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.fragment.app.Fragment;
 
 import net.kdt.pojavlaunch.CustomControlsActivity;
@@ -70,6 +71,11 @@ public class PokeDragonSettingsFragment extends Fragment {
         bindSeek(view.findViewById(R.id.buttons_seek), 80, 250, 5,
                 Math.round(LauncherPreferences.PREF_BUTTONSIZE), "buttonscale",
                 pct -> buttonsValue.setText(pct + "%"));
+
+        SwitchCompat autoJoin = view.findViewById(R.id.auto_join_switch);
+        autoJoin.setChecked(LauncherPreferences.DEFAULT_PREF.getBoolean(PokeDragon.PREF_AUTO_JOIN, false));
+        autoJoin.setOnCheckedChangeListener((b, on) ->
+                LauncherPreferences.DEFAULT_PREF.edit().putBoolean(PokeDragon.PREF_AUTO_JOIN, on).apply());
 
         view.findViewById(R.id.edit_controls_button).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), CustomControlsActivity.class)));

@@ -136,6 +136,35 @@
                     android:layout_marginTop="8dp" />
             </LinearLayout>
 
+            <!-- Servidor -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/pd_card"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView
+                    style="@style/PokeDragon.CardTitle"
+                    android:text="Servidor" />
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/auto_join_switch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Entrar direto no servidor"
+                    android:textColor="@color/pokedragon_ink"
+                    android:textSize="14sp"
+                    app:thumbTint="@color/pd_switch_thumb"
+                    app:trackTint="@color/pd_switch_track" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Ligado: ao tocar em Jogar, o jogo já conecta no PokeDragon. Desligado: abre no menu do Minecraft."
+                    android:textColor="#66736c"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
             <!-- Controles -->
             <LinearLayout
                 android:layout_width="match_parent"

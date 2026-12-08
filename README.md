@@ -10,7 +10,8 @@ Minecraft Java direto no celular, sem precisar de outro app.
 - Tela própria no estilo do launcher de PC: status do servidor e novidades com imagem vindos do `manifest.json`,
   cabeça da skin do jogador, login simples (Microsoft ou nick) e engrenagem com memória, resolução e controles.
 - Sempre o modpack **Mobile**. **Jogar** pede só o nick na primeira vez e instala tudo: modpack, Fabric,
-  Minecraft e Java 21. Depois o jogo abre direto no servidor (`--quickPlayMultiplayer`).
+  Minecraft e Java 21. Na engrenagem dá pra ligar "Entrar direto no servidor" (`--quickPlayMultiplayer`),
+  que vem desligado.
 - Renderizador LTW por padrão; a variável do renderizador foi renomeada para o Sodium não recusar o jogo.
 - RAM padrão 50% maior e controles na tela pensados para Cobblemon.
 
