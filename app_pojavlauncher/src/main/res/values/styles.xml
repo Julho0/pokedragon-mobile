@@ -45,4 +45,23 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">match_parent</item>
     </style>
+
+    <style name="PokeDragon.OutlineButton" parent="">
+        <item name="android:layout_height">44dp</item>
+        <item name="android:background">@drawable/pd_outline</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/pokedragon_ink</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingHorizontal">6dp</item>
+    </style>
+
+    <style name="PokeDragon.CardTitle" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:textColor">@color/pokedragon_ink</item>
+        <item name="android:textSize">16sp</item>
+    </style>
 </resources>

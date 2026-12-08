@@ -351,7 +351,8 @@ public final class Tools {
 
         // Pre-process specific files
         disableSplash(gamedir);
-        String[] launchArgs = getMinecraftClientArgs(minecraftAccount, versionInfo, gamedir);
+        String[] launchArgs = net.kdt.pojavlaunch.pokedragon.PokeDragon.addQuickPlay(
+                getMinecraftClientArgs(minecraftAccount, versionInfo, gamedir), gamedir);
 
         // Select the appropriate openGL version
         OldVersionsUtils.selectOpenGlVersion(versionInfo);

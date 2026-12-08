@@ -4,19 +4,25 @@ import static net.kdt.pojavlaunch.Tools.openPath;
 import static net.kdt.pojavlaunch.Tools.shareLog;
 
 import android.content.Intent;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.InputFilter;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.ImageButton;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
-import com.kdt.mcgui.mcVersionSpinner;
-
-import androidx.appcompat.app.AlertDialog;
+import com.kdt.mcgui.mcAccountSpinner;
 
 import net.kdt.pojavlaunch.CustomControlsActivity;
 import net.kdt.pojavlaunch.PojavApplication;
@@ -25,18 +31,26 @@ import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.pokedragon.PokeDragon;
+import net.kdt.pojavlaunch.pokedragon.ServerPing;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.io.File;
 import java.io.IOException;
 
+/** Tela inicial do PokeDragon: modo Mobile fixo, e Jogar instala tudo o que falta antes de abrir o jogo. */
 public class MainMenuFragment extends Fragment {
     public static final String TAG = "MainMenuFragment";
+    private static final String NAME_PATTERN = "[A-Za-z0-9_]{3,16}";
 
-    private mcVersionSpinner mVersionSpinner;
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
+    private Button mPlayButton;
+    private TextView mPlayTitle;
 
     public MainMenuFragment(){
         super(R.layout.fragment_launcher);
@@ -44,60 +58,177 @@ public class MainMenuFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        Button mNewsButton = view.findViewById(R.id.news_button);
-        Button mDiscordButton = view.findViewById(R.id.discord_button);
-        Button mCustomControlButton = view.findViewById(R.id.custom_control_button);
-        Button mInstallJarButton = view.findViewById(R.id.install_jar_button);
-        Button mShareLogsButton = view.findViewById(R.id.share_logs_button);
-        Button mOpenDirectoryButton = view.findViewById(R.id.open_files_button);
+        mPlayButton = view.findViewById(R.id.play_button);
+        mPlayTitle = view.findViewById(R.id.play_title);
 
-        ImageButton mEditProfileButton = view.findViewById(R.id.edit_profile_button);
-        Button mPlayButton = view.findViewById(R.id.play_button);
-        mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
+        view.findViewById(R.id.news_button).setOnClickListener(v -> Tools.openURL(requireActivity(), PokeDragon.WEBSITE_URL));
+        view.findViewById(R.id.discord_button).setOnClickListener(v -> Tools.openURL(requireActivity(), PokeDragon.DISCORD_URL));
+        view.findViewById(R.id.custom_control_button).setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
+        view.findViewById(R.id.share_logs_button).setOnClickListener(v -> shareLog(requireContext()));
+        view.findViewById(R.id.open_files_button).setOnClickListener(v -> openPath(v.getContext(), getCurrentProfileDirectory(), false));
+        mPlayButton.setOnClickListener(v -> onPlay());
 
-        mNewsButton.setText("Site");
-        mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), PokeDragon.WEBSITE_URL));
-        mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), PokeDragon.DISCORD_URL));
-        Button mModpackButton = view.findViewById(R.id.modpack_button);
-        updateModpackLabel(mModpackButton);
-        mModpackButton.setOnClickListener(v -> chooseModpack(mModpackButton));
-        mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
-        mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation(false));
-        mInstallJarButton.setOnLongClickListener(v->{
-            runInstallerWithConfirmation(true);
-            return true;
-        });
-        mEditProfileButton.setOnClickListener(v -> mVersionSpinner.openProfileEditor(requireActivity()));
+        loadManifestInfo(view);
+    }
 
-        // Jogar sempre prepara o modpack do servidor antes de abrir
-        mPlayButton.setOnClickListener(v -> {
-            if (ProgressKeeper.getTaskCount() > 0) {
-                Toast.makeText(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
+    private void onPlay() {
+        if (ProgressKeeper.getTaskCount() > 0) {
+            Toast.makeText(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (accountSpinner().getSelectedAccount() == null) askPlayerName();
+        else prepareAndLaunch();
+    }
+
+    /** Primeira vez: só o nome do jogador (conta offline, como no launcher de PC). */
+    private void askPlayerName() {
+        EditText input = new EditText(requireContext());
+        input.setHint("Seu nick no Minecraft");
+        input.setSingleLine(true);
+        input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(16)});
+        LinearLayout box = new LinearLayout(requireContext());
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        box.setPadding(pad, pad / 2, pad, 0);
+        box.addView(input, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+                .setTitle("Como você quer ser chamado?")
+                .setMessage("De 3 a 16 letras, números ou _")
+                .setView(box)
+                .setPositiveButton("Jogar", null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String name = input.getText().toString().trim();
+            if (!name.matches(NAME_PATTERN)) {
+                input.setError("Use de 3 a 16 letras, números ou _");
                 return;
             }
-            String modpack = PokeDragon.selectedModpack();
-            PojavApplication.sExecutorService.execute(() -> {
-                try {
-                    PokeDragon.prepare(modpack);
-                    Tools.runOnUiThread(() -> {
-                        mVersionSpinner.reloadProfiles();
-                        ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
-                    });
-                } catch (IOException e) {
-                    Tools.showErrorRemote(e);
-                }
-            });
+            dialog.dismiss();
+            ExtraCore.setValue(ExtraConstants.MOJANG_LOGIN_TODO, new String[]{name, ""});
+            prepareAndLaunch();
+        }));
+        dialog.show();
+    }
+
+    private void prepareAndLaunch() {
+        setBusy(true, "Preparando o modpack…");
+        PojavApplication.sExecutorService.execute(() -> {
+            try {
+                PokeDragon.prepare();
+                mHandler.post(() -> launchWhenAccountReady(25));
+            } catch (IOException e) {
+                mHandler.post(() -> setBusy(false, null));
+                Tools.showErrorRemote(e);
+            }
         });
+    }
 
-        mShareLogsButton.setOnClickListener((v) -> shareLog(requireContext()));
+    /** A conta nova é salva em outra thread; espera até ~5 s por ela antes de abrir o jogo. */
+    private void launchWhenAccountReady(int triesLeft) {
+        if (!isAdded()) return;
+        if (accountSpinner().getSelectedAccount() == null && triesLeft > 0) {
+            mHandler.postDelayed(() -> launchWhenAccountReady(triesLeft - 1), 200);
+            return;
+        }
+        setBusy(false, null);
+        // Daqui o Pojav baixa Minecraft, bibliotecas e Java 21 se faltar, e abre o jogo
+        ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
+    }
 
-        mOpenDirectoryButton.setOnClickListener((v)-> openPath(v.getContext(), getCurrentProfileDirectory(), false));
+    private void setBusy(boolean busy, @Nullable String title) {
+        mPlayButton.setEnabled(!busy);
+        mPlayTitle.setText(busy ? title : "Pronto para jogar");
+    }
 
+    private mcAccountSpinner accountSpinner() {
+        return requireActivity().findViewById(R.id.account_spinner);
+    }
 
-        mNewsButton.setOnLongClickListener((v)->{
-            Tools.swapFragment(requireActivity(), GamepadMapperFragment.class, GamepadMapperFragment.TAG, null);
-            return true;
+    private void loadManifestInfo(View view) {
+        PojavApplication.sExecutorService.execute(() -> {
+            try {
+                JSONObject m = PokeDragon.fetchManifest();
+                int mods = PokeDragon.modCount(m);
+                String host = m.optString("serverHost");
+                int port = m.optInt("serverPort", 25565);
+                mHandler.post(() -> { if (isAdded()) showManifest(view, m, mods); });
+                int online = host.isEmpty() ? -1 : ServerPing.onlinePlayers(host, port);
+                mHandler.post(() -> { if (isAdded()) showServer(view, online); });
+            } catch (Exception e) {
+                mHandler.post(() -> {
+                    if (!isAdded()) return;
+                    ((TextView) view.findViewById(R.id.server_status)).setText("Sem internet");
+                    addText(view.findViewById(R.id.news_list), "Não deu para carregar as novidades.", 13, 0xFF4b5a53, false);
+                });
+            }
         });
+    }
+
+    private void showServer(View view, int online) {
+        TextView status = view.findViewById(R.id.server_status);
+        status.setText(online < 0 ? "Servidor offline"
+                : "Servidor online · " + online + (online == 1 ? " jogador" : " jogadores"));
+        GradientDrawable dot = (GradientDrawable) view.findViewById(R.id.server_dot).getBackground().mutate();
+        dot.setColor(online < 0 ? 0xFFc9372c : 0xFF3fbf7f);
+    }
+
+    private void showManifest(View view, JSONObject m, int mods) {
+        ((TextView) view.findViewById(R.id.play_info)).setText(
+                "Modo Mobile · v" + m.optString("modpackVersion") + " · Java 21");
+
+        LinearLayout rows = view.findViewById(R.id.instance_rows);
+        addRow(rows, "Modpack", "Mobile v" + m.optString("modpackVersion"));
+        addRow(rows, "Minecraft", m.optString("minecraftVersion"));
+        addRow(rows, "Fabric Loader", m.optString("loaderVersion"));
+        addRow(rows, "Mods", String.valueOf(mods));
+        addRow(rows, "Entrar direto no servidor", m.optString("serverHost").isEmpty() ? "Não" : "Sim");
+
+        // shortcut: novidades sem a imagem do manifesto; carregar imagem se o time pedir
+        LinearLayout list = view.findViewById(R.id.news_list);
+        JSONArray news = m.optJSONArray("news");
+        for (int i = 0; news != null && i < news.length(); i++) {
+            JSONObject n = news.optJSONObject(i);
+            if (n == null) continue;
+            TextView meta = addText(list, n.optString("tag") + "  " + n.optString("date"), 11, 0xFF66736c, false);
+            meta.setTypeface(android.graphics.Typeface.MONOSPACE);
+            if (i > 0) ((LinearLayout.LayoutParams) meta.getLayoutParams()).topMargin = dp(14);
+            addText(list, n.optString("title"), 15, 0xFF18241f, true);
+            addText(list, n.optString("summary"), 13, 0xFF4b5a53, false);
+        }
+    }
+
+    private void addRow(LinearLayout rows, String key, String value) {
+        LinearLayout row = new LinearLayout(requireContext());
+        row.setPadding(0, dp(10), 0, dp(10));
+        TextView k = new TextView(requireContext());
+        k.setText(key);
+        k.setTextColor(0xFF4b5a53);
+        k.setTextSize(13);
+        TextView v = new TextView(requireContext());
+        v.setText(value);
+        v.setTextColor(0xFF18241f);
+        v.setTextSize(13);
+        v.setTypeface(android.graphics.Typeface.MONOSPACE);
+        row.addView(k, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        row.addView(v);
+        rows.addView(row);
+    }
+
+    private TextView addText(LinearLayout parent, String text, int sp, int color, boolean bold) {
+        TextView t = new TextView(requireContext());
+        t.setText(text);
+        t.setTextSize(sp);
+        t.setTextColor(color);
+        if (bold) t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(2);
+        parent.addView(t, lp);
+        return t;
+    }
+
+    private int dp(int v) {
+        return (int) (v * getResources().getDisplayMetrics().density);
     }
 
     private File getCurrentProfileDirectory() {
@@ -107,38 +238,5 @@ public class MainMenuFragment extends Fragment {
         MinecraftProfile profileObject = LauncherProfiles.mainProfileJson.profiles.get(currentProfile);
         if(profileObject == null) return new File(Tools.DIR_GAME_NEW);
         return Tools.getGameDirPath(profileObject);
-    }
-
-    private static final String[] MODPACK_KEYS = {"lite", "normal"};
-    private static final String[] MODPACK_NAMES = {"Mobile (recomendado)", "Normal (celular forte)"};
-
-    private void updateModpackLabel(Button button) {
-        int i = "normal".equals(PokeDragon.selectedModpack()) ? 1 : 0;
-        button.setText("Modpack: " + MODPACK_NAMES[i]);
-    }
-
-    private void chooseModpack(Button button) {
-        int current = "normal".equals(PokeDragon.selectedModpack()) ? 1 : 0;
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Escolha o modpack")
-                .setSingleChoiceItems(MODPACK_NAMES, current, (dialog, which) -> {
-                    LauncherPreferences.DEFAULT_PREF.edit().putString(PokeDragon.PREF_MODPACK, MODPACK_KEYS[which]).apply();
-                    updateModpackLabel(button);
-                    dialog.dismiss();
-                })
-                .show();
-    }
-
-    @Override
-    public void onResume() {
-        super.onResume();
-        mVersionSpinner.reloadProfiles();
-    }
-
-    private void runInstallerWithConfirmation(boolean isCustomArgs) {
-        if (ProgressKeeper.getTaskCount() == 0)
-            Tools.installMod(requireActivity(), isCustomArgs);
-        else
-            Toast.makeText(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
     }
 }

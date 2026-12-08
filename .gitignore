@@ -9,3 +9,5 @@ local.properties
 app_pojavlauncher/.cxx/
 .vs/
 /curseforge_key.txt
+/app_pojavlauncher/src/main/jniLibs/*/libltw.so
+/PokeDragon-Mobile.apk

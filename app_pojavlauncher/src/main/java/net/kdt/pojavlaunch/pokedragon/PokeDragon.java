@@ -46,28 +46,56 @@ public final class PokeDragon {
     public static final String MANIFEST_URL = "https://raw.githubusercontent.com/Julho0/pokedragon-modpack/main/manifest.json";
     /** O Amethyst renomeia perfis cuja chave não é UUID; um UUID fixo mantém sempre o mesmo perfil. */
     public static final String PROFILE_KEY = UUID.nameUUIDFromBytes("pokedragon".getBytes()).toString();
-    public static final String PREF_MODPACK = "pokedragon_modpack";
-    /** "lite" é o modpack Mobile, padrão no celular; "normal" só se o jogador escolher. */
-    public static final String DEFAULT_MODPACK = "lite";
+    /** No celular é sempre o modpack Mobile ("lite" no manifesto). */
+    public static final String MODPACK = "lite";
     public static final String DISCORD_URL = "https://discord.gg/PrynbHZVu3";
     public static final String WEBSITE_URL = "https://pokedragon.centralcart.com.br/";
     private static final String INSTANCE = "custom_instances/pokedragon";
+    /** host:porta gravado no prepare; o jogo abre direto no servidor (--quickPlayMultiplayer). */
+    private static final String QUICK_PLAY_FILE = ".pokedragon-server";
 
     private PokeDragon() {}
 
-    public static String selectedModpack() {
-        return LauncherPreferences.DEFAULT_PREF.getString(PREF_MODPACK, DEFAULT_MODPACK);
+    public static JSONObject fetchManifest() throws IOException {
+        try {
+            return new JSONObject(DownloadUtils.downloadString(MANIFEST_URL));
+        } catch (JSONException e) {
+            throw new IOException("Manifesto do modpack inválido", e);
+        }
+    }
+
+    public static int modCount(JSONObject manifest) throws JSONException {
+        int n = 0;
+        for (JSONObject f : filesFor(manifest, MODPACK)) if (f.getString("path").startsWith("mods/")) n++;
+        return n;
+    }
+
+    /** Adiciona a entrada direta no servidor quando o jogo é a instância PokeDragon. */
+    public static String[] addQuickPlay(String[] args, File gameDir) {
+        File server = new File(gameDir, QUICK_PLAY_FILE);
+        if (!server.isFile()) return args;
+        try {
+            String hostPort = Tools.read(server).trim();
+            if (hostPort.isEmpty()) return args;
+            String[] out = java.util.Arrays.copyOf(args, args.length + 2);
+            out[args.length] = "--quickPlayMultiplayer";
+            out[args.length + 1] = hostPort;
+            return out;
+        } catch (IOException e) {
+            return args;
+        }
     }
 
     /**
      * Baixa o que mudou, instala o Fabric e deixa o perfil PokeDragon selecionado.
      * Roda fora da UI thread. Sem internet, joga com o que já foi baixado.
      */
-    public static void prepare(String modpack) throws IOException {
+    public static void prepare() throws IOException {
+        String modpack = MODPACK;
         JSONObject manifest;
         try {
-            manifest = new JSONObject(DownloadUtils.downloadString(MANIFEST_URL));
-        } catch (IOException | JSONException e) {
+            manifest = fetchManifest();
+        } catch (IOException e) {
             LauncherProfiles.load();
             if (LauncherProfiles.mainProfileJson.profiles.containsKey(PROFILE_KEY)) {
                 select();
@@ -78,6 +106,9 @@ public final class PokeDragon {
         try {
             File dir = new File(Tools.DIR_GAME_HOME, INSTANCE);
             sync(dir, filesFor(manifest, modpack), modpack);
+            String host = manifest.optString("serverHost");
+            Tools.write(new File(dir, QUICK_PLAY_FILE).getAbsolutePath(),
+                    host.isEmpty() ? "" : host + ":" + manifest.optInt("serverPort", 25565));
             String versionId = installFabric(manifest.getString("minecraftVersion"), manifest.getString("loaderVersion"));
 
             LauncherProfiles.load();
@@ -86,6 +117,8 @@ public final class PokeDragon {
             profile.name = "PokeDragon";
             profile.gameDir = "./" + INSTANCE;
             profile.lastVersionId = versionId;
+            // 1.21.1 precisa de OpenGL 3.2: LTW. Celular sem GLES3 cai no primeiro compatível (MainActivity.runCraft)
+            if (profile.pojavRendererName == null) profile.pojavRendererName = "opengles3_ltw";
             LauncherProfiles.mainProfileJson.profiles.put(PROFILE_KEY, profile);
             LauncherProfiles.write();
             select();
