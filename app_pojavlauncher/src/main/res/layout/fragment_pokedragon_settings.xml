@@ -146,7 +146,7 @@
                 android:padding="16dp">
                 <TextView
                     style="@style/PokeDragon.CardTitle"
-                    android:text="Servidor" />
+                    android:text="Servidor e modpack" />
                 <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/auto_join_switch"
                     android:layout_width="match_parent"
@@ -161,6 +161,29 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="Ligado: ao tocar em Jogar, o jogo já conecta no PokeDragon. Desligado: abre no menu do Minecraft."
+                    android:textColor="#66736c"
+                    android:textSize="12sp" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="16dp"
+                    android:background="#1418241F" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/modpack_normal_switch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Usar o modpack Normal (do PC)"
+                    android:textColor="@color/pokedragon_ink"
+                    android:textSize="14sp"
+                    app:thumbTint="@color/pd_switch_thumb"
+                    app:trackTint="@color/pd_switch_track" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Desligado (recomendado): modpack Mobile, mais leve. Ligado: o mesmo do PC, mais bonito mas bem mais pesado; use só em celular forte e com bastante memória."
                     android:textColor="#66736c"
                     android:textSize="12sp" />
             </LinearLayout>

@@ -77,6 +77,11 @@ public class PokeDragonSettingsFragment extends Fragment {
         autoJoin.setOnCheckedChangeListener((b, on) ->
                 LauncherPreferences.DEFAULT_PREF.edit().putBoolean(PokeDragon.PREF_AUTO_JOIN, on).apply());
 
+        SwitchCompat normalPack = view.findViewById(R.id.modpack_normal_switch);
+        normalPack.setChecked(LauncherPreferences.DEFAULT_PREF.getBoolean(PokeDragon.PREF_MODPACK_NORMAL, false));
+        normalPack.setOnCheckedChangeListener((b, on) ->
+                LauncherPreferences.DEFAULT_PREF.edit().putBoolean(PokeDragon.PREF_MODPACK_NORMAL, on).apply());
+
         view.findViewById(R.id.edit_controls_button).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
         view.findViewById(R.id.advanced_button).setOnClickListener(v ->

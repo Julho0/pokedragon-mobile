@@ -46,8 +46,8 @@ public final class PokeDragon {
     public static final String MANIFEST_URL = "https://raw.githubusercontent.com/Julho0/pokedragon-modpack/main/manifest.json";
     /** O Amethyst renomeia perfis cuja chave não é UUID; um UUID fixo mantém sempre o mesmo perfil. */
     public static final String PROFILE_KEY = UUID.nameUUIDFromBytes("pokedragon".getBytes()).toString();
-    /** No celular é sempre o modpack Mobile ("lite" no manifesto). */
-    public static final String MODPACK = "lite";
+    /** Padrão é o modpack Mobile ("lite" no manifesto); na engrenagem dá pra trocar pelo Normal. */
+    public static final String PREF_MODPACK_NORMAL = "pokedragon_modpack_normal";
     public static final String DISCORD_URL = "https://discord.gg/PrynbHZVu3";
     public static final String WEBSITE_URL = "https://pokedragon.centralcart.com.br/";
     private static final String INSTANCE = "custom_instances/pokedragon";
@@ -99,7 +99,7 @@ public final class PokeDragon {
      * Roda fora da UI thread. Sem internet, joga com o que já foi baixado.
      */
     public static void prepare() throws IOException {
-        String modpack = MODPACK;
+        String modpack = modpack();
         JSONObject manifest;
         try {
             manifest = fetchManifest();
@@ -135,6 +135,11 @@ public final class PokeDragon {
         } finally {
             ProgressLayout.clearProgress(ProgressLayout.INSTALL_MODPACK);
         }
+    }
+
+    /** "normal" ou "lite", como os perfis do manifest.json. */
+    public static String modpack() {
+        return LauncherPreferences.DEFAULT_PREF.getBoolean(PREF_MODPACK_NORMAL, false) ? "normal" : "lite";
     }
 
     private static void select() {

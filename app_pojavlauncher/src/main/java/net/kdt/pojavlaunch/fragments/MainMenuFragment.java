@@ -175,7 +175,7 @@ public class MainMenuFragment extends Fragment {
 
     private void showManifest(View view, JSONObject m) {
         ((TextView) view.findViewById(R.id.play_info)).setText(String.format(java.util.Locale.ROOT,
-                "Mobile v%s · %.1f GB · Java 21", m.optString("modpackVersion"), LauncherPreferences.PREF_RAM_ALLOCATION / 1024f));
+                "%s v%s · %.1f GB · Java 21", "normal".equals(PokeDragon.modpack()) ? "Normal" : "Mobile", m.optString("modpackVersion"), LauncherPreferences.PREF_RAM_ALLOCATION / 1024f));
 
         LinearLayout list = view.findViewById(R.id.news_list);
         JSONArray news = m.optJSONArray("news");
