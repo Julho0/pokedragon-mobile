@@ -79,8 +79,10 @@ public class PokeDragonSettingsFragment extends Fragment {
 
         SwitchCompat normalPack = view.findViewById(R.id.modpack_normal_switch);
         normalPack.setChecked(LauncherPreferences.DEFAULT_PREF.getBoolean(PokeDragon.PREF_MODPACK_NORMAL, false));
-        normalPack.setOnCheckedChangeListener((b, on) ->
-                LauncherPreferences.DEFAULT_PREF.edit().putBoolean(PokeDragon.PREF_MODPACK_NORMAL, on).apply());
+        normalPack.setOnCheckedChangeListener((b, on) -> {
+            LauncherPreferences.DEFAULT_PREF.edit().putBoolean(PokeDragon.PREF_MODPACK_NORMAL, on).apply();
+            LauncherPreferences.loadPreferences(requireContext()); // cada modpack tem sua memória padrão
+        });
 
         view.findViewById(R.id.edit_controls_button).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), CustomControlsActivity.class)));

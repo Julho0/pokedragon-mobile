@@ -1,5 +1,6 @@
 package net.kdt.pojavlaunch.prefs;
 
+import net.kdt.pojavlaunch.pokedragon.PokeDragon;
 import static android.os.Build.VERSION.SDK_INT;
 import static android.os.Build.VERSION_CODES.P;
 
@@ -147,10 +148,18 @@ public class LauncherPreferences {
         // Limit the max for 32 bits devices more harshly
         if (is32BitsDevice()) return 700;
 
-        if (deviceRam < 3064) return 1404;
-        if (deviceRam < 4096) return 1716;
-        if (deviceRam < 6144) return 2304;
-        return 3072; // PokeDragon: +50%, Cobblemon precisa de mais memória
+        // PokeDragon: o modpack Normal não tem o mod de economia de memória e precisa de bem mais
+        if (DEFAULT_PREF.getBoolean(PokeDragon.PREF_MODPACK_NORMAL, false)) {
+            if (deviceRam < 3064) return 1404;
+            if (deviceRam < 4096) return 1716;
+            if (deviceRam < 6144) return 2304;
+            return 3072;
+        }
+        // Mobile: reservar demais faz o Android fechar o jogo sem nenhum aviso
+        if (deviceRam < 3064) return 1152;
+        if (deviceRam < 4096) return 1280;
+        if (deviceRam < 6144) return 1536;
+        return 2048;
     }
 
     /// Find a correct resolution for the device
