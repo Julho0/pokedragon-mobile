@@ -12,12 +12,16 @@ import net.kdt.pojavlaunch.utils.MathUtils;
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 
 public class NewJREUtil {
-    private static boolean checkInternalRuntime(AssetManager assetManager, InternalRuntime internalRuntime) {
+    private static final int MIN_FREE_MB = 200; // o Java 21 ocupa uns 140 MB instalado
+
+    private static boolean checkInternalRuntime(AssetManager assetManager, InternalRuntime internalRuntime) throws IOException {
         String launcher_runtime_version;
         String installed_runtime_version = MultiRTUtils.readInternalRuntimeVersion(internalRuntime.name);
         try {
@@ -34,7 +38,7 @@ public class NewJREUtil {
         else return true;
     }
 
-    private static boolean unpackInternalRuntime(AssetManager assetManager, InternalRuntime internalRuntime, String version) {
+    private static boolean unpackInternalRuntime(AssetManager assetManager, InternalRuntime internalRuntime, String version) throws IOException {
         try {
             MultiRTUtils.installRuntimeNamedBinpack(
                     assetManager.open(internalRuntime.path+"/universal.tar.xz"),
@@ -44,8 +48,24 @@ public class NewJREUtil {
             return true;
         }catch (IOException e) {
             Log.e("NewJREAuto", "Internal JRE unpack failed", e);
-            return false;
+            String message = unpackFailMessage(internalRuntime, e); // mede o espaço antes de apagar o que ficou pela metade
+            try {
+                MultiRTUtils.removeRuntimeNamed(internalRuntime.name);
+            } catch (IOException cleanup) {
+                Log.e("NewJREAuto", "Failed to remove the partial JRE", cleanup);
+            }
+            throw new IOException(message, e);
         }
+    }
+
+    private static String unpackFailMessage(InternalRuntime internalRuntime, IOException e) {
+        if(e instanceof FileNotFoundException && Architecture.isx86Device())
+            return "Este aparelho não é compatível: o app só funciona em celular ARM, não em emulador ou aparelho x86.";
+        long freeMb = new File(Tools.DIR_DATA).getUsableSpace() / 1048576L;
+        if(freeMb < MIN_FREE_MB)
+            return "Falta espaço no celular para instalar o Java " + internalRuntime.majorVersion + " (livre: " + freeMb
+                    + " MB). Libere pelo menos 2 GB e toque em Jogar de novo.";
+        return "Não deu para instalar o Java " + internalRuntime.majorVersion + " (livre: " + freeMb + " MB): " + e.getMessage();
     }
 
     private static InternalRuntime getInternalRuntime(Runtime runtime) {
@@ -66,8 +86,11 @@ public class NewJREUtil {
     }
 
 
-    /** @return true if everything is good, false otherwise.  */
-    public static boolean installNewJreIfNeeded(Activity activity, JMinecraftVersionList.Version versionInfo) {
+    /**
+     * @return true if everything is good, false otherwise.
+     * @throws IOException com o motivo, em português, se a instalação do Java falhar
+     */
+    public static boolean installNewJreIfNeeded(Activity activity, JMinecraftVersionList.Version versionInfo) throws IOException {
         //Now we have the reliable information to check if our runtime settings are good enough
         if (versionInfo.javaVersion == null || versionInfo.javaVersion.component.equalsIgnoreCase("jre-legacy"))
             return true;
