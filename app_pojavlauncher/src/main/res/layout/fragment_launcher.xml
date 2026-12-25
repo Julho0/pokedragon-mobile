@@ -2,6 +2,7 @@
 <!-- Tela inicial no estilo do launcher de PC: herói verde com o Rayzinho, cartão de Jogar, novidades e instância -->
 <FrameLayout
 	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
 	android:id="@+id/fragment_menu_main"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
@@ -109,6 +110,25 @@
 					android:layout_marginTop="4dp"
 					android:fontFamily="monospace"
 					android:text="Modo Mobile · Java 21"
+					android:textColor="#4b5a53"
+					android:textSize="12sp" />
+
+				<androidx.appcompat.widget.SwitchCompat
+					android:id="@+id/leve_switch"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="10dp"
+					android:minHeight="48dp"
+					android:text="Modo leve: mais FPS"
+					android:textColor="@color/pokedragon_ink"
+					android:textSize="15sp"
+					android:textStyle="bold"
+					app:thumbTint="@color/pd_switch_thumb"
+					app:trackTint="@color/pd_switch_track" />
+				<TextView
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="Para celular fraco ou jogo fechando sozinho. A imagem fica menos nítida e o mundo aparece mais de perto."
 					android:textColor="#4b5a53"
 					android:textSize="12sp" />
 

@@ -54,7 +54,76 @@ public final class PokeDragon {
     /** host:porta gravado no prepare; o jogo abre direto no servidor (--quickPlayMultiplayer). */
     private static final String QUICK_PLAY_FILE = ".pokedragon-server";
 
+    /** Tela inicial → "Modo leve": resolução, memória e gráficos no mínimo; desligar devolve o que estava antes. */
+    public static final String PREF_LEVE = "pokedragon_modo_leve";
+    /** Abaixo de 480 linhas o Minecraft encolhe os menus e o texto fica difícil de ler no celular. */
+    private static final int LEVE_LINHAS = 480;
+    private static final String LEVE_OPTIONS = "renderDistance:2\nsimulationDistance:5\ngraphicsMode:0\nao:false\n"
+            + "biomeBlendRadius:0\nentityShadows:false\nentityDistanceScaling:0.5\nparticles:2\nmipmapLevels:0\n"
+            + "maxFps:60\nenableVsync:false\nrenderClouds:\"false\"\nmenuBackgroundBlurriness:0\n";
+    /** Gráficos de antes do modo leve. Existir = o modo leve já foi aplicado no options.txt. */
+    private static final String LEVE_BACKUP = ".pokedragon-antes-do-leve";
+
     private PokeDragon() {}
+
+    public static boolean leve() {
+        return LauncherPreferences.DEFAULT_PREF.getBoolean(PREF_LEVE, false);
+    }
+
+    /** Na primeira abertura, celular de até 4 GB já começa no modo leve; depois vale o que o jogador escolher. */
+    public static void leveDeFabrica(android.content.Context ctx) {
+        if (!LauncherPreferences.DEFAULT_PREF.contains(PREF_LEVE)) setLeve(ctx, Tools.getTotalDeviceMemory(ctx) < 4096);
+    }
+
+    /** Resolução, memória e modpack mudam na hora; os gráficos do jogo, no próximo Jogar (applyLeve). */
+    public static void setLeve(android.content.Context ctx, boolean on) {
+        android.content.SharedPreferences pref = LauncherPreferences.DEFAULT_PREF;
+        if (on == leve()) return;
+        android.content.SharedPreferences.Editor edit = pref.edit().putBoolean(PREF_LEVE, on);
+        if (on) {
+            edit.putInt("leve_antes_resolucao", pref.getInt("resolutionRatio", -1))
+                    .putInt("leve_antes_memoria", pref.getInt("allocation", -1))
+                    .putBoolean("leve_antes_normal", pref.getBoolean(PREF_MODPACK_NORMAL, false))
+                    .putBoolean(PREF_MODPACK_NORMAL, false)
+                    .putInt("resolutionRatio", Math.min(Math.round(LauncherPreferences.PREF_SCALE_FACTOR * 100),
+                            LauncherPreferences.resolutionFor(ctx, LEVE_LINHAS)))
+                    .apply();
+            // Memória demais é o que faz o Android fechar o jogo: volta para a recomendada do celular
+            if (pref.getInt("allocation", 0) > LauncherPreferences.findBestRAMAllocation(ctx)) {
+                pref.edit().remove("allocation").apply();
+            }
+        } else {
+            restoreInt(edit, "resolutionRatio", pref.getInt("leve_antes_resolucao", -1));
+            restoreInt(edit, "allocation", pref.getInt("leve_antes_memoria", -1));
+            edit.putBoolean(PREF_MODPACK_NORMAL, pref.getBoolean("leve_antes_normal", false)).apply();
+        }
+        LauncherPreferences.loadPreferences(ctx);
+    }
+
+    private static void restoreInt(android.content.SharedPreferences.Editor edit, String key, int value) {
+        if (value < 0) edit.remove(key); else edit.putInt(key, value);
+    }
+
+    /** Aplica uma vez só (o que o jogador mudar depois no jogo fica) e desfaz quando o modo é desligado. */
+    static void applyLeve(File dir, boolean on) throws IOException {
+        File options = new File(dir, "options.txt");
+        File backup = new File(dir, LEVE_BACKUP);
+        if (on == backup.isFile() || !options.isFile()) return;
+        String current = Tools.read(options);
+        if (on) {
+            StringBuilder before = new StringBuilder();
+            for (String line : current.split("\\r?\\n")) {
+                int colon = line.indexOf(':');
+                if (colon > 0 && ("\n" + LEVE_OPTIONS).contains("\n" + line.substring(0, colon + 1))) before.append(line).append('\n');
+            }
+            Tools.write(backup.getAbsolutePath(), before.toString());
+            Tools.write(options.getAbsolutePath(), mergeOptions(current, LEVE_OPTIONS));
+        } else {
+            Tools.write(options.getAbsolutePath(), mergeOptions(current, Tools.read(backup)));
+            //noinspection ResultOfMethodCallIgnored
+            backup.delete();
+        }
+    }
 
     public static JSONObject fetchManifest() throws IOException {
         try {
@@ -100,20 +169,22 @@ public final class PokeDragon {
      */
     public static void prepare() throws IOException {
         String modpack = modpack();
+        File dir = new File(Tools.DIR_GAME_HOME, INSTANCE);
         JSONObject manifest;
         try {
             manifest = fetchManifest();
         } catch (IOException e) {
             LauncherProfiles.load();
             if (LauncherProfiles.mainProfileJson.profiles.containsKey(PROFILE_KEY)) {
+                applyLeve(dir, leve());
                 select();
                 return;
             }
             throw new IOException("Não deu para baixar o modpack. Confira a internet.", e);
         }
         try {
-            File dir = new File(Tools.DIR_GAME_HOME, INSTANCE);
             sync(dir, filesFor(manifest, modpack), modpack);
+            applyLeve(dir, leve());
             String host = manifest.optString("serverHost");
             Tools.write(new File(dir, QUICK_PLAY_FILE).getAbsolutePath(),
                     host.isEmpty() ? "" : host + ":" + manifest.optInt("serverPort", 25565));
@@ -227,6 +298,9 @@ public final class PokeDragon {
         } finally {
             pool.shutdownNow();
         }
+        // Trocar de modpack troca os gráficos do options.txt: o que o modo leve guardou não vale mais
+        //noinspection ResultOfMethodCallIgnored
+        if (profileChanged) new File(dir, LEVE_BACKUP).delete();
         Tools.write(profileMarker.getAbsolutePath(), modpack);
     }
 

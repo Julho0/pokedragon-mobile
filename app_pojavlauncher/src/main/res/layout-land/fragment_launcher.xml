@@ -2,6 +2,7 @@
 <!-- Deitado: herói e Jogar à esquerda (sempre visíveis), novidades e instância rolando à direita. Mesmos ids da versão em pé -->
 <LinearLayout
 	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
 	android:id="@+id/fragment_menu_main"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
@@ -115,6 +116,25 @@
 					android:textColor="#4b5a53"
 					android:textSize="11sp" />
 			</LinearLayout>
+
+			<androidx.appcompat.widget.SwitchCompat
+				android:id="@+id/leve_switch"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:minHeight="40dp"
+				android:text="Modo leve: mais FPS"
+				android:textColor="@color/pokedragon_ink"
+				android:textSize="15sp"
+				android:textStyle="bold"
+				app:thumbTint="@color/pd_switch_thumb"
+				app:trackTint="@color/pd_switch_track" />
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:text="Para celular fraco ou jogo fechando sozinho. Imagem menos nítida."
+				android:textColor="#4b5a53"
+				android:textSize="12sp" />
 
 			<LinearLayout
 				android:layout_width="match_parent"

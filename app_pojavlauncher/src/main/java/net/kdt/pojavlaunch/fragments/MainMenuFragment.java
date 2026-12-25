@@ -21,6 +21,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.fragment.app.Fragment;
 
 import com.kdt.mcgui.mcAccountSpinner;
@@ -52,6 +53,9 @@ public class MainMenuFragment extends Fragment {
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private Button mPlayButton;
     private TextView mPlayTitle;
+    private TextView mPlayInfo;
+    private SwitchCompat mLeveSwitch;
+    private String mModpackVersion;
 
     public MainMenuFragment(){
         super(R.layout.fragment_launcher);
@@ -61,6 +65,14 @@ public class MainMenuFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         mPlayButton = view.findViewById(R.id.play_button);
         mPlayTitle = view.findViewById(R.id.play_title);
+        mPlayInfo = view.findViewById(R.id.play_info);
+        mLeveSwitch = view.findViewById(R.id.leve_switch);
+        PokeDragon.leveDeFabrica(requireContext());
+        mLeveSwitch.setChecked(PokeDragon.leve());
+        mLeveSwitch.setOnCheckedChangeListener((b, on) -> {
+            PokeDragon.setLeve(requireContext(), on);
+            showPlayInfo();
+        });
 
         view.findViewById(R.id.news_button).setOnClickListener(v -> Tools.openURL(requireActivity(), PokeDragon.WEBSITE_URL));
         view.findViewById(R.id.discord_button).setOnClickListener(v -> Tools.openURL(requireActivity(), PokeDragon.DISCORD_URL));
@@ -139,6 +151,7 @@ public class MainMenuFragment extends Fragment {
 
     private void setBusy(boolean busy, @Nullable String title) {
         mPlayButton.setEnabled(!busy);
+        mLeveSwitch.setEnabled(!busy);
         mPlayTitle.setText(busy ? title : "Pronto para jogar");
     }
 
@@ -173,9 +186,16 @@ public class MainMenuFragment extends Fragment {
         dot.setColor(online < 0 ? 0xFFc9372c : 0xFF3fbf7f);
     }
 
+    private void showPlayInfo() {
+        if (mModpackVersion == null) return; // o manifesto ainda não chegou
+        mPlayInfo.setText(String.format(java.util.Locale.ROOT, "%s v%s · %.1f GB · tela %d%%",
+                "normal".equals(PokeDragon.modpack()) ? "Normal" : "Mobile", mModpackVersion,
+                LauncherPreferences.PREF_RAM_ALLOCATION / 1024f, Math.round(LauncherPreferences.PREF_SCALE_FACTOR * 100)));
+    }
+
     private void showManifest(View view, JSONObject m) {
-        ((TextView) view.findViewById(R.id.play_info)).setText(String.format(java.util.Locale.ROOT,
-                "%s v%s · %.1f GB · Java 21", "normal".equals(PokeDragon.modpack()) ? "Normal" : "Mobile", m.optString("modpackVersion"), LauncherPreferences.PREF_RAM_ALLOCATION / 1024f));
+        mModpackVersion = m.optString("modpackVersion");
+        showPlayInfo();
 
         LinearLayout list = view.findViewById(R.id.news_list);
         JSONArray news = m.optJSONArray("news");

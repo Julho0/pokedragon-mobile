@@ -12,6 +12,8 @@ Minecraft Java direto no celular, sem precisar de outro app.
 - Modpack **Mobile** (mais leve) por padrão; na engrenagem dá pra trocar pelo **Normal** do PC. **Jogar** pede só o nick na primeira vez e instala tudo: modpack, Fabric,
   Minecraft e Java 21. Na engrenagem dá pra ligar "Entrar direto no servidor" (`--quickPlayMultiplayer`),
   que vem desligado.
+- **Modo leve** na tela inicial: resolução de ~480 linhas, memória recomendada, modpack Mobile e gráficos no mínimo;
+  desligar devolve o que estava antes. Em aparelho de até 4 GB já vem ligado na primeira abertura.
 - Renderizador LTW por padrão; a variável do renderizador foi renomeada para o Sodium não recusar o jogo.
 - RAM padrão 50% maior e controles na tela pensados para Cobblemon.
 

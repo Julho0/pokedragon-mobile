@@ -5,8 +5,8 @@ plugins {
 
 
 // Versão do PokeDragon Mobile: suba os dois a cada APK novo (o Android só atualiza se o código aumentar)
-def POKEDRAGON_VERSION_CODE = 4
-def POKEDRAGON_VERSION_NAME = "1.2.0"
+def POKEDRAGON_VERSION_CODE = 5
+def POKEDRAGON_VERSION_NAME = "1.3.0"
 
 // Chave da versão final: keystore.properties na raiz (fora do git), criado por scripts/criar-chave.ps1
 def releaseKeyProps = new Properties()

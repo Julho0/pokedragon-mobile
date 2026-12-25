@@ -304,6 +304,9 @@ public class JREUtils {
         userArgs.add("-Xms" + Math.min(384, LauncherPreferences.PREF_RAM_ALLOCATION) + "M");
         userArgs.add("-XX:MinHeapFreeRatio=5");
         userArgs.add("-XX:MaxHeapFreeRatio=20");
+        // Limpa mais em vez de inflar enquanto carrega: o pico ao entrar no servidor era quando o Android fechava o jogo
+        userArgs.add("-XX:GCTimeRatio=3");
+        userArgs.add("-XX:+UseStringDeduplication");
         userArgs.add("-Xmx" + LauncherPreferences.PREF_RAM_ALLOCATION + "M");
         if(LOCAL_RENDERER != null) userArgs.add("-Dorg.lwjgl.opengl.libname=" + graphicsLib);
 
