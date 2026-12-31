@@ -61,14 +61,14 @@
 						android:textSize="12sp" />
 				</LinearLayout>
 
-				<TextView
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
+				<ImageView
+					android:id="@+id/pokedragon_logo"
+					android:layout_width="match_parent"
+					android:layout_height="44dp"
 					android:layout_marginTop="4dp"
-					android:text="PokeDragon"
-					android:textColor="#f3eee4"
-					android:textSize="28sp"
-					android:textStyle="bold" />
+					android:contentDescription="PokeDragon"
+					android:scaleType="fitStart"
+					android:src="@drawable/pokedragon_logo" />
 
 				<TextView
 					android:layout_width="wrap_content"

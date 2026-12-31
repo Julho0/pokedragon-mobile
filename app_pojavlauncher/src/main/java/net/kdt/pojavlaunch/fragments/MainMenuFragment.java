@@ -4,7 +4,11 @@ import static net.kdt.pojavlaunch.Tools.openPath;
 import static net.kdt.pojavlaunch.Tools.shareLog;
 
 import android.content.Intent;
+import android.graphics.ImageDecoder;
+import android.graphics.drawable.AnimatedImageDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -61,8 +65,21 @@ public class MainMenuFragment extends Fragment {
         super(R.layout.fragment_launcher);
     }
 
+    /** O olho do dragão na logo se mexe do Android 9 para cima; antes disso (ou se falhar) fica a logo parada do layout. */
+    private void animateLogo(ImageView logo) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return;
+        try {
+            Drawable viva = ImageDecoder.decodeDrawable(ImageDecoder.createSource(getResources(), R.drawable.pokedragon_logo_viva));
+            logo.setImageDrawable(viva);
+            if (viva instanceof AnimatedImageDrawable) ((AnimatedImageDrawable) viva).start();
+        } catch (IOException e) {
+            logo.setImageResource(R.drawable.pokedragon_logo);
+        }
+    }
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        animateLogo(view.findViewById(R.id.pokedragon_logo));
         mPlayButton = view.findViewById(R.id.play_button);
         mPlayTitle = view.findViewById(R.id.play_title);
         mPlayInfo = view.findViewById(R.id.play_info);
