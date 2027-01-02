@@ -424,4 +424,9 @@
     <string name="local_login_bad_username_title">Unsuitable username</string>
     <string name="local_login_bad_username_text">The username must be between 3–16 characters long, and must only contain latin letters, arabic numerals and underscores.</string>
     <string name="quick_setting_title">Quick settings</string>
+    <string name="pokedragon_carregando" translatable="false">%1$s… %2$d:%3$02d\n\nA tela fica preta enquanto o jogo carrega.\nPode levar alguns minutos no celular.\nNão feche o app.</string>
+    <string name="pokedragon_etapa_mods" translatable="false">Carregando os mods</string>
+    <string name="pokedragon_etapa_minecraft" translatable="false">Preparando o Minecraft</string>
+    <string name="pokedragon_etapa_cobblemon" translatable="false">Carregando o Cobblemon</string>
+    <string name="pokedragon_etapa_abrindo" translatable="false">Abrindo o jogo</string>
 </resources>

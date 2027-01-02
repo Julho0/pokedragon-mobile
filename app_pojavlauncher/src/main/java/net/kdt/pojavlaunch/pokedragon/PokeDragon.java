@@ -70,9 +70,9 @@ public final class PokeDragon {
         return LauncherPreferences.DEFAULT_PREF.getBoolean(PREF_LEVE, false);
     }
 
-    /** Na primeira abertura, celular de até 4 GB já começa no modo leve; depois vale o que o jogador escolher. */
+    /** Celular sem 2 GB livres para o jogo liga o modo leve sozinho; depois vale o que o jogador escolher. */
     public static void leveDeFabrica(android.content.Context ctx) {
-        if (!LauncherPreferences.DEFAULT_PREF.contains(PREF_LEVE)) setLeve(ctx, Tools.getTotalDeviceMemory(ctx) < 4096);
+        if (!LauncherPreferences.DEFAULT_PREF.contains(PREF_LEVE)) setLeve(ctx, Tools.getFreeDeviceMemory(ctx) < 2048);
     }
 
     /** Resolução, memória e modpack mudam na hora; os gráficos do jogo, no próximo Jogar (applyLeve). */
@@ -125,6 +125,34 @@ public final class PokeDragon {
         }
     }
 
+    /**
+     * O controle de fábrica não tinha a tecla M (inicial e ficha do time) e o botão B mandava F4, não a mochila.
+     * Troca só os botões que ainda estão como vieram: quem montou o próprio controle fica como está.
+     */
+    public static void corrigirBotoes(File controle) throws IOException {
+        try {
+            JSONObject json = new JSONObject(Tools.read(controle));
+            org.json.JSONArray botoes = json.getJSONArray("mControlDataList");
+            boolean mudou = false;
+            for (int i = 0; i < botoes.length(); i++) {
+                JSONObject botao = botoes.getJSONObject(i);
+                String nome = botao.optString("name");
+                org.json.JSONArray teclas = botao.getJSONArray("keycodes");
+                if (nome.equals("Botão") && teclas.getInt(0) == 96) {
+                    botao.put("name", "M");
+                    teclas.put(0, 77);
+                    mudou = true;
+                } else if (nome.equals("B") && teclas.getInt(0) == 293) {
+                    teclas.put(0, 66);
+                    mudou = true;
+                }
+            }
+            if (mudou) Tools.write(controle.getAbsolutePath(), json.toString());
+        } catch (JSONException e) {
+            android.util.Log.w("PokeDragon", "Controle não lido, fica como está", e);
+        }
+    }
+
     public static JSONObject fetchManifest() throws IOException {
         try {
             return new JSONObject(DownloadUtils.downloadString(MANIFEST_URL));
@@ -141,6 +169,14 @@ public final class PokeDragon {
         int deviceRam = net.kdt.pojavlaunch.Tools.getTotalDeviceMemory(ctx);
         if (net.kdt.pojavlaunch.Architecture.is32BitsDevice() || deviceRam < 2048) return Math.min(1024, deviceRam);
         return deviceRam - 512;
+    }
+
+    /**
+     * Mínimo que o jogador pode escolher: com pouca folga o Java fica limpando memória e o jogo trava.
+     * O modpack Normal fica livre, a recomendação dele é folgada.
+     */
+    public static int minRamMb(android.content.Context ctx) {
+        return LauncherPreferences.DEFAULT_PREF.getBoolean(PREF_MODPACK_NORMAL, false) ? 128 : Math.min(2048, LauncherPreferences.findBestRAMAllocation(ctx));
     }
 
     /** Adiciona a entrada direta no servidor quando o jogo é a instância PokeDragon. */

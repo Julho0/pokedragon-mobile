@@ -242,8 +242,17 @@ EXTERNAL_API void pojavSetWindowHint(int hint, int value) {
     }
 }
 
+// O jogo já mostrou a primeira imagem: é quando o aviso de carregando sai da tela
+static volatile bool desenhou = false;
+
 EXTERNAL_API void pojavSwapBuffers() {
     br_swap_buffers();
+    desenhou = true;
+}
+
+JNIEXPORT jboolean JNICALL
+Java_net_kdt_pojavlaunch_pokedragon_Carregando_desenhou(JNIEnv *env, jclass clazz) {
+    return desenhou;
 }
 
 

@@ -86,7 +86,7 @@ public class LauncherPreferences {
         PREF_CHECK_LIBRARY_SHA = DEFAULT_PREF.getBoolean("checkLibraries",true);
         PREF_DISABLE_GESTURES = DEFAULT_PREF.getBoolean("disableGestures",false);
         PREF_DISABLE_SWAP_HAND = DEFAULT_PREF.getBoolean("disableDoubleTap", false);
-        PREF_RAM_ALLOCATION = DEFAULT_PREF.getInt("allocation", findBestRAMAllocation(ctx));
+        PREF_RAM_ALLOCATION = Math.max(DEFAULT_PREF.getInt("allocation", findBestRAMAllocation(ctx)), PokeDragon.minRamMb(ctx));
         PREF_CUSTOM_JAVA_ARGS = DEFAULT_PREF.getString("javaArgs", "");
         PREF_SUSTAINED_PERFORMANCE = DEFAULT_PREF.getBoolean("sustainedPerformance", isDevicePowerful);
         PREF_VIRTUAL_MOUSE_START = DEFAULT_PREF.getBoolean("mouse_start", false);
@@ -153,13 +153,12 @@ public class LauncherPreferences {
             if (deviceRam < 3064) return 1404;
             if (deviceRam < 4096) return 1716;
             if (deviceRam < 6144) return 2304;
-            return 3072;
+            return 4096;
         }
-        // Mobile: reservar demais faz o Android fechar o jogo sem nenhum aviso
-        if (deviceRam < 3064) return 1152;
-        if (deviceRam < 4096) return 1280;
-        if (deviceRam < 6144) return 1536;
-        return 2048;
+        // Mobile: com 1280 um celular de 4 GB ficou na tela preta; com 2048 abriu (2027-01-02)
+        if (deviceRam < 3064) return 1536;
+        // Celular de 8 GB aparece com uns 7,3; com 4 GB para o jogo ainda sobra para o Android
+        return deviceRam < 6144 ? 2048 : 4096;
     }
 
     /// Find a correct resolution for the device

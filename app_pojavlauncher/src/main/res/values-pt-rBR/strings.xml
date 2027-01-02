@@ -144,7 +144,7 @@
     <string name="customctrl_swipeable">Deslizável</string>
     <string name="customctrl_forward_lock">Trava para correr</string>
     <string name="customctrl_absolute_tracking">Movimento absoluto</string>
-    <string name="memory_warning_msg">A quantidade atual de RAM livre (%d) é menor que a RAM alocada (%d), no qual pode causar falhas. Altere a quantidade se o jogo apresentar alguma falha.</string>
+    <string name="memory_warning_msg">Seu celular está com pouca memória livre: %1$d MB, e o jogo usa %2$d MB ou mais.\n\nFeche os outros apps antes de jogar. Se o jogo fechar sozinho, reinicie o celular e tente de novo.\n\nToque em OK para abrir o jogo.</string>
     <string name="mcl_memory_allocation">Alocação de memória</string>
     <string name="mcl_memory_allocation_subtitle">Controla o quanto de RAM será usado pelo Minecraft.</string>
     <string name="multirt_runtime_corrupt">Java Runtime corrompido</string>

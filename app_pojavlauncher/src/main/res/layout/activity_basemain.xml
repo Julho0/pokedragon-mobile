@@ -63,6 +63,17 @@
 
 		</net.kdt.pojavlaunch.customcontrols.ControlLayout>
 
+		<TextView
+			android:id="@+id/pokedragon_carregando"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_gravity="center"
+			android:gravity="center"
+			android:textColor="@color/pokedragon_cream"
+			android:textSize="16sp"
+			android:visibility="gone"
+			/>
+
 		<com.kdt.LoggerView
 			android:id="@+id/mainLoggerView"
 			android:layout_width="match_parent"
