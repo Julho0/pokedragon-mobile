@@ -280,6 +280,7 @@ public class MinecraftDownloader {
         for(DependentLibrary dependentLibrary : dependentLibraries) {
             // Don't download lwjgl, we have our own bundled in.
             if(dependentLibrary.name.startsWith("org.lwjgl")) continue;
+            if(!Tools.checkRules(dependentLibrary.rules)) continue; // só de Mac: também fica fora do classpath
 
             String libArtifactPath = Tools.artifactToPath(dependentLibrary);
             String sha1 = null, url = null;
@@ -312,14 +313,16 @@ public class MinecraftDownloader {
         }
     }
     
-    /** Músicas e discos do Minecraft: 600 dos 871 MB do primeiro download. */
+    /** Músicas, discos e o som de fundo do Nether: 635 dos 871 MB do primeiro download. */
     static boolean isMusic(String asset) {
-        return asset.startsWith("minecraft/sounds/music/") || asset.startsWith("minecraft/sounds/records/");
+        return asset.startsWith("minecraft/sounds/music/") || asset.startsWith("minecraft/sounds/records/")
+                || asset.startsWith("minecraft/sounds/ambient/nether/");
     }
 
-    /** Tradução que não é português, inglês nem espanhol: mais 85 MB. */
-    static boolean isForeignLanguage(String asset) {
-        return asset.startsWith("minecraft/lang/") && !asset.matches("minecraft/lang/(pt|en|es)_.*");
+    /** Tradução que não é português nem espanhol da Espanha ou do México (92 MB; o inglês vem no jogo), fotos do Realms (9 MB) e ícones de Mac. */
+    static boolean isUnused(String asset) {
+        return asset.startsWith("minecraft/lang/") && !asset.matches("minecraft/lang/(pt_br|pt_pt|es_es|es_mx)\\.json")
+                || asset.startsWith("realms/textures/gui/images/") || asset.endsWith(".icns");
     }
 
     private void scheduleAssetDownloads(@Nullable Activity activity, JAssets assets) throws IOException {
@@ -344,7 +347,7 @@ public class MinecraftDownloader {
                 if(activity != null) Tools.copyAssetFile(activity, "silencio.ogg", targetFile.getParent(), targetFile.getName(), false);
                 continue;
             }
-            if(lite && isForeignLanguage(asset)) continue; // sem o arquivo o jogo só avisa no log e usa o inglês
+            if(lite && isUnused(asset)) continue; // sem o arquivo o jogo só avisa no log (idioma: fica o inglês)
             String sha1 = LauncherPreferences.PREF_CHECK_LIBRARY_SHA ? assetInfo.hash : null;
             scheduleDownload(targetFile,
                     DownloadMirror.DOWNLOAD_CLASS_ASSETS,
