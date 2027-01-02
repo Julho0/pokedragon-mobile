@@ -49,7 +49,7 @@ public final class PokeDragon {
     /** Padrão é o modpack Mobile ("lite" no manifesto); na engrenagem dá pra trocar pelo Normal. */
     public static final String PREF_MODPACK_NORMAL = "pokedragon_modpack_normal";
     public static final String DISCORD_URL = "https://discord.gg/PrynbHZVu3";
-    public static final String WEBSITE_URL = "https://pokedragon.centralcart.com.br/";
+    public static final String WEBSITE_URL = "https://loja.pokedragon.workers.dev/";
     private static final String INSTANCE = "custom_instances/pokedragon";
     /** host:porta gravado no prepare; o jogo abre direto no servidor (--quickPlayMultiplayer). */
     private static final String QUICK_PLAY_FILE = ".pokedragon-server";
@@ -70,9 +70,12 @@ public final class PokeDragon {
         return LauncherPreferences.DEFAULT_PREF.getBoolean(PREF_LEVE, false);
     }
 
-    /** Celular sem 2 GB livres para o jogo liga o modo leve sozinho; depois vale o que o jogador escolher. */
+    /** Celular sem 2 GB livres para o jogo liga o modo leve sozinho, só na primeira abertura; depois vale o que o jogador escolher. */
     public static void leveDeFabrica(android.content.Context ctx) {
-        if (!LauncherPreferences.DEFAULT_PREF.contains(PREF_LEVE)) setLeve(ctx, Tools.getFreeDeviceMemory(ctx) < 2048);
+        if (LauncherPreferences.DEFAULT_PREF.contains(PREF_LEVE)) return;
+        // Grava também o "desligado": sem isso a memória era medida em toda abertura e o modo ligava sozinho depois
+        LauncherPreferences.DEFAULT_PREF.edit().putBoolean(PREF_LEVE, false).apply();
+        setLeve(ctx, Tools.getFreeDeviceMemory(ctx) < 2048);
     }
 
     /** Resolução, memória e modpack mudam na hora; os gráficos do jogo, no próximo Jogar (applyLeve). */

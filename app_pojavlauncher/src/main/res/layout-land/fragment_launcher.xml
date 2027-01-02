@@ -10,36 +10,42 @@
 	android:orientation="horizontal"
 	android:padding="12dp">
 
-	<LinearLayout
+	<ScrollView
 		android:layout_width="0dp"
 		android:layout_height="match_parent"
 		android:layout_weight="1.1"
+		android:fillViewport="true">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
 		android:orientation="vertical">
 
 		<FrameLayout
 			android:layout_width="match_parent"
 			android:layout_height="0dp"
 			android:layout_weight="1"
+			android:minHeight="66dp"
 			android:background="@drawable/pokedragon_header"
 			android:clipToOutline="true">
 
 			<ImageView
-				android:layout_width="130dp"
-				android:layout_height="match_parent"
+				android:layout_width="96dp"
+				android:layout_height="64dp"
 				android:layout_gravity="end|bottom"
 				android:layout_marginEnd="-10dp"
-				android:layout_marginTop="8dp"
 				android:importantForAccessibility="no"
 				android:scaleType="fitEnd"
 				android:src="@drawable/pokedragon_rayzinho" />
 
 			<LinearLayout
-				android:layout_width="wrap_content"
+				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:layout_marginEnd="115dp"
+				android:layout_gravity="center_vertical"
+				android:layout_marginEnd="84dp"
 				android:orientation="vertical"
-				android:paddingHorizontal="18dp"
-				android:paddingTop="14dp">
+				android:paddingHorizontal="16dp"
+				android:paddingVertical="6dp">
 
 				<LinearLayout
 					android:layout_width="wrap_content"
@@ -56,6 +62,7 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:layout_marginStart="8dp"
+						android:maxLines="1"
 						android:text="Verificando servidor…"
 						android:textColor="#bccabf"
 						android:textSize="12sp" />
@@ -64,20 +71,11 @@
 				<ImageView
 					android:id="@+id/pokedragon_logo"
 					android:layout_width="match_parent"
-					android:layout_height="44dp"
+					android:layout_height="34dp"
 					android:layout_marginTop="4dp"
 					android:contentDescription="PokeDragon"
 					android:scaleType="fitStart"
 					android:src="@drawable/pokedragon_logo" />
-
-				<TextView
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
-					android:ellipsize="end"
-					android:maxLines="2"
-					android:text="Servidor de Cobblemon do Rayzinho. Toque em Jogar e o launcher deixa tudo pronto."
-					android:textColor="#bccabf"
-					android:textSize="13sp" />
 			</LinearLayout>
 		</FrameLayout>
 
@@ -85,43 +83,32 @@
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
 			android:layout_marginHorizontal="0dp"
-			android:layout_marginTop="12dp"
+			android:layout_marginTop="8dp"
 			android:background="@drawable/pd_card"
 			android:elevation="2dp"
 			android:orientation="vertical"
 			android:padding="12dp">
 
-			<LinearLayout
+			<TextView
+				android:id="@+id/play_title"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:text="Pronto para jogar"
+				android:textColor="@color/pokedragon_ink"
+				android:textSize="15sp" />
+			<TextView
+				android:id="@+id/play_info"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:gravity="center_vertical"
-				android:orientation="horizontal">
-				<TextView
-					android:id="@+id/play_title"
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
-					android:text="Pronto para jogar"
-					android:textColor="@color/pokedragon_ink"
-					android:textSize="15sp" />
-				<TextView
-					android:id="@+id/play_info"
-					android:layout_width="0dp"
-					android:layout_height="wrap_content"
-					android:layout_weight="1"
-					android:ellipsize="end"
-					android:fontFamily="monospace"
-					android:gravity="end"
-					android:maxLines="1"
-					android:text="Modo Mobile · Java 21"
-					android:textColor="#4b5a53"
-					android:textSize="11sp" />
-			</LinearLayout>
+				android:fontFamily="monospace"
+				android:text="Modo Mobile · Java 21"
+				android:textColor="#4b5a53"
+				android:textSize="11sp" />
 
 			<androidx.appcompat.widget.SwitchCompat
 				android:id="@+id/leve_switch"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:layout_marginTop="4dp"
 				android:minHeight="40dp"
 				android:text="Modo leve: mais FPS"
 				android:textColor="@color/pokedragon_ink"
@@ -132,14 +119,15 @@
 			<TextView
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:text="Para celular fraco ou jogo fechando sozinho. Imagem menos nítida."
+				android:text="Para celular fraco ou jogo fechando sozinho."
 				android:textColor="#4b5a53"
 				android:textSize="12sp" />
 
 			<LinearLayout
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:layout_marginTop="10dp"
+				android:layout_marginTop="6dp"
+				android:baselineAligned="false"
 				android:orientation="horizontal">
 				<Button
 					android:id="@+id/play_button"
@@ -172,6 +160,7 @@
 			</LinearLayout>
 		</LinearLayout>
 	</LinearLayout>
+	</ScrollView>
 
 	<ScrollView
 		android:layout_width="0dp"
