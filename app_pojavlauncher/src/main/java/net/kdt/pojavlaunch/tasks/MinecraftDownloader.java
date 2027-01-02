@@ -18,6 +18,7 @@ import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.mirrors.DownloadMirror;
 import net.kdt.pojavlaunch.mirrors.MirrorTamperedException;
+import net.kdt.pojavlaunch.pokedragon.PokeDragon;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.utils.DownloadUtils;
 import net.kdt.pojavlaunch.utils.FileUtils;
@@ -101,7 +102,7 @@ public class MinecraftDownloader {
         ArrayBlockingQueue<Runnable> taskQueue =
                 new ArrayBlockingQueue<>(mScheduledDownloadTasks.size(), false);
         ThreadPoolExecutor downloaderPool =
-                new ThreadPoolExecutor(4, 4, 500, TimeUnit.MILLISECONDS, taskQueue);
+                new ThreadPoolExecutor(8, 8, 500, TimeUnit.MILLISECONDS, taskQueue);
 
         // I have tried pre-filling the queue directly instead of doing this, but it didn't work.
         // What a shame.
@@ -230,7 +231,7 @@ public class MinecraftDownloader {
         }
 
         JAssets assets = downloadAssetsIndex(verInfo);
-        if(assets != null) scheduleAssetDownloads(assets);
+        if(assets != null) scheduleAssetDownloads(activity, assets);
 
 
         MinecraftClientInfo minecraftClientInfo = getClientInfo(verInfo);
@@ -311,11 +312,22 @@ public class MinecraftDownloader {
         }
     }
     
-    private void scheduleAssetDownloads(JAssets assets) throws IOException {
+    /** Músicas e discos do Minecraft: 600 dos 871 MB do primeiro download. */
+    static boolean isMusic(String asset) {
+        return asset.startsWith("minecraft/sounds/music/") || asset.startsWith("minecraft/sounds/records/");
+    }
+
+    /** Tradução que não é português, inglês nem espanhol: mais 85 MB. */
+    static boolean isForeignLanguage(String asset) {
+        return asset.startsWith("minecraft/lang/") && !asset.matches("minecraft/lang/(pt|en|es)_.*");
+    }
+
+    private void scheduleAssetDownloads(@Nullable Activity activity, JAssets assets) throws IOException {
         Map<String, JAssetInfo> assetObjects = assets.objects;
         if(assetObjects == null) return;
         Set<String> assetNames = assetObjects.keySet();
         growDownloadList(assetNames.size());
+        boolean lite = "lite".equals(PokeDragon.modpack());
         for(String asset : assetNames) {
             JAssetInfo assetInfo = assetObjects.get(asset);
             if(assetInfo == null) continue;
@@ -327,6 +339,12 @@ public class MinecraftDownloader {
             } else {
                 targetFile = new File(basePath, "objects" + File.separator + hashedPath);
             }
+            if(lite && isMusic(asset)) {
+                // O jogo espera achar a música: fica um som mudo no lugar. No modpack Normal o SHA-1 não bate e ele baixa a de verdade
+                if(activity != null) Tools.copyAssetFile(activity, "silencio.ogg", targetFile.getParent(), targetFile.getName(), false);
+                continue;
+            }
+            if(lite && isForeignLanguage(asset)) continue; // sem o arquivo o jogo só avisa no log e usa o inglês
             String sha1 = LauncherPreferences.PREF_CHECK_LIBRARY_SHA ? assetInfo.hash : null;
             scheduleDownload(targetFile,
                     DownloadMirror.DOWNLOAD_CLASS_ASSETS,
